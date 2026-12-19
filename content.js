@@ -2,21 +2,20 @@
   'use strict';
 
   /* ==========================================
-   * 0. CSS EMBUTIDO (sempre reaplicado se o site remover)
+   * 0. CSS EMBUTIDO (complementar aos estilos inline dos botões)
    * ========================================== */
   function garantirCss() {
     if (document.getElementById('rab-style-inline')) return;
     const s = document.createElement('style');
     s.id = 'rab-style-inline';
     s.textContent = `
-      .rab-wrapper { display:inline-flex; align-items:center; gap:0; margin:0 0 0 8px; vertical-align:middle; line-height:0; }
+      .rab-wrapper { display:inline-flex !important; align-items:center !important; gap:0 !important; margin:0 0 0 8px !important; vertical-align:middle !important; line-height:0 !important; }
       #rab-wrapper-float {
-        display:none; position:fixed; left:12px; top:50%; transform:translateY(-50%);
-        flex-direction:column; gap:6px; z-index:2147483647;
-        background:rgba(255,255,255,0.95); padding:6px; border-radius:8px;
-        box-shadow:0 4px 15px rgba(0,0,0,0.2); border:1px solid #ccc;
+        display:flex !important; position:fixed !important; left:12px !important; top:50% !important; transform:translateY(-50%) !important;
+        flex-direction:column !important; gap:6px !important; z-index:2147483647 !important;
+        background:rgba(255,255,255,0.95) !important; padding:6px !important; border-radius:8px !important;
+        box-shadow:0 4px 15px rgba(0,0,0,0.2) !important; border:1px solid #ccc !important;
       }
-      #rab-wrapper-float.rab-show { display:flex !important; }
       .rab-btn {
         display:inline-flex !important; align-items:center !important; justify-content:center !important;
         width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important;
@@ -25,30 +24,30 @@
         color:#52525b !important; box-sizing:border-box !important;
       }
       .rab-btn:hover { background:#f4f4f5 !important; color:#18181b !important; }
-      .rab-btn svg { width:20px; height:20px; }
+      .rab-btn svg { width:20px !important; height:20px !important; }
       .rab-btn-toggle.rab-on { color:#fff !important; }
       .rab-btn-toggle.rab-on svg { stroke:#fff !important; }
       .rab-btn-borracha.rab-on { background:#d68910 !important; border-color:#b7770d !important; color:#fff !important; }
       .rab-btn-borracha.rab-on svg { stroke:#fff !important; }
       .rab-btn-som.rab-mudo { color:#c0392b !important; }
       .rab-popup {
-        position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
-        background:#fff; border:1px solid #ccc; border-radius:8px; padding:10px;
-        box-shadow:0 4px 18px rgba(0,0,0,.2); display:none; flex-direction:column; gap:8px;
-        z-index:2147483648; min-width:140px; font-family:'Segoe UI',sans-serif; font-size:12px; color:#333;
-        white-space:nowrap;
+        position:absolute !important; bottom:calc(100% + 6px) !important; left:50% !important; transform:translateX(-50%) !important;
+        background:#fff !important; border:1px solid #ccc !important; border-radius:8px !important; padding:10px !important;
+        box-shadow:0 4px 18px rgba(0,0,0,.2) !important; display:none; flex-direction:column !important; gap:8px !important;
+        z-index:2147483648 !important; min-width:140px !important; font-family:'Segoe UI',sans-serif !important; font-size:12px !important; color:#333 !important;
+        white-space:nowrap !important;
       }
-      #rab-wrapper-float .rab-popup { bottom:auto; top:0; left:calc(100% + 8px); transform:none; }
+      #rab-wrapper-float .rab-popup { bottom:auto !important; top:0 !important; left:calc(100% + 8px) !important; transform:none !important; }
       .rab-popup.rab-open { display:flex !important; }
-      .rab-pop-row { display:flex; align-items:center; gap:7px; }
-      .rab-dot { width:20px; height:20px; border-radius:50%; cursor:pointer; border:3px solid transparent; flex-shrink:0; }
-      .rab-dot.rab-sel { border-color:#222; }
-      .rab-slider { width:90px; }
+      .rab-pop-row { display:flex !important; align-items:center !important; gap:7px !important; }
+      .rab-dot { width:20px !important; height:20px !important; border-radius:50% !important; cursor:pointer !important; border:3px solid transparent !important; flex-shrink:0 !important; }
+      .rab-dot.rab-sel { border-color:#222 !important; }
+      .rab-slider { width:90px !important; }
       .rab-mini-dot {
-        width:7px; height:7px; border-radius:50%; position:absolute; bottom:3px; right:3px;
-        border:1px solid rgba(0,0,0,.25); pointer-events:none;
+        width:7px !important; height:7px !important; border-radius:50% !important; position:absolute !important; bottom:3px !important; right:3px !important;
+        border:1px solid rgba(0,0,0,.25) !important; pointer-events:none !important;
       }
-      #rabisco-canvas { position:absolute; top:0; left:0; z-index:2147483640; pointer-events:none !important; }
+      #rabisco-canvas { position:absolute !important; top:0 !important; left:0 !important; z-index:2147483640 !important; pointer-events:none !important; }
       body.rab-modo-desenho, body.rab-modo-desenho * {
         cursor:crosshair !important; user-select:none !important; -webkit-user-select:none !important;
       }
@@ -62,9 +61,9 @@
         cursor:pointer !important; user-select:auto !important; -webkit-user-select:auto !important;
       }
       #rab-zona-rolagem {
-        display:none; position:fixed; top:0; bottom:0; z-index:2147483641; pointer-events:none;
-        box-sizing:border-box; background:rgba(41,128,185,0.15);
-        border-left:2px dashed rgba(41,128,185,0.7); border-right:2px dashed rgba(41,128,185,0.7);
+        display:none; position:fixed !important; top:0 !important; bottom:0 !important; z-index:2147483641 !important; pointer-events:none !important;
+        box-sizing:border-box !important; background:rgba(41,128,185,0.15) !important;
+        border-left:2px dashed rgba(41,128,185,0.7) !important; border-right:2px dashed rgba(41,128,185,0.7) !important;
       }
     `;
     (document.head || document.documentElement).appendChild(s);
@@ -530,7 +529,6 @@
   const SAVE_DELAY = 900;
 
   // --- Específico do VerdeQ ---
-  const CARD_SEL = 'main, [role="main"], body';
   const ANCORA_SELECTORS = ['main', '[role="main"]', 'article', 'body'];
   const APAGAR_SALVO_AO_TROCAR = true;
   const FLOAT_FOLGA = 12;
@@ -1111,7 +1109,7 @@
   }
 
   /* ==========================================
-   * 4. INTERFACE GRÁFICA (UI)
+   * 4. INTERFACE GRÁFICA (UI COM ESTILOS INLINE)
    * ========================================== */
   const CORES = [
     { hex: '#e74c3c', nome: 'Vermelho' },
@@ -1122,44 +1120,66 @@
   const SVG_CACHE = {};
   function getSVGIcon(name, pathData) {
     if (!SVG_CACHE[name]) {
-      const str = `<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${pathData}</svg>`;
+      const str = `<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${pathData}</svg>`;
       SVG_CACHE[name] = new DOMParser().parseFromString(str, 'image/svg+xml').documentElement;
     }
     return SVG_CACHE[name].cloneNode(true);
   }
 
+  function estilizarBtn(btn) {
+    btn.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:8px;background:#fff;border:1px solid #d4d4d8;cursor:pointer;padding:0;margin:0 2px;position:relative;color:#52525b;box-sizing:border-box;flex-shrink:0;';
+  }
+
+  function fecharTodosPopups() {
+    document.querySelectorAll('.rab-popup').forEach(p => {
+      p.classList.remove('rab-open');
+      p.style.display = 'none';
+    });
+  }
+
   function criarBotoes(tipo) {
     const wrap = document.createElement(tipo === 'float' ? 'div' : 'span');
-    if (tipo === 'float') wrap.id = 'rab-wrapper-float';
-    else wrap.className = 'rab-wrapper' + (tipo === 'topo' ? ' rab-wrapper-topo' : '');
+    if (tipo === 'float') {
+      wrap.id = 'rab-wrapper-float';
+      wrap.style.cssText = 'display:flex;position:fixed;left:12px;top:50%;transform:translateY(-50%);flex-direction:column;gap:6px;z-index:2147483647;background:rgba(255,255,255,0.95);padding:6px;border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,0.2);border:1px solid #ccc;';
+    } else {
+      wrap.className = 'rab-wrapper' + (tipo === 'topo' ? ' rab-wrapper-topo' : '');
+      wrap.style.cssText = 'display:inline-flex;align-items:center;gap:0;margin:0 0 0 8px;vertical-align:middle;line-height:0;';
+    }
 
     const BASE = 'rab-btn';
 
     const btnT = document.createElement('button');
     btnT.className = BASE + ' rab-btn-toggle';
     btnT.title = 'Ativar Rabisco (Alt+R)';
+    estilizarBtn(btnT);
     btnT.appendChild(getSVGIcon('caneta', `<path d='M12 20h9'/><path d='M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'/>`));
 
     const miniDot = document.createElement('span');
     miniDot.className = 'rab-mini-dot';
-    miniDot.style.background = color;
+    miniDot.style.cssText = `width:7px;height:7px;border-radius:50%;position:absolute;bottom:3px;right:3px;border:1px solid rgba(0,0,0,.25);pointer-events:none;background:${color};`;
     btnT.appendChild(miniDot);
 
     const popup = document.createElement('div');
     popup.className = 'rab-popup';
+    popup.style.cssText = tipo === 'float'
+      ? 'position:absolute;top:0;left:calc(100% + 8px);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;'
+      : 'position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;';
 
     const rowCores = document.createElement('div');
     rowCores.className = 'rab-pop-row';
+    rowCores.style.cssText = 'display:flex;align-items:center;gap:7px;';
     CORES.forEach(({ hex, nome }) => {
       const dot = document.createElement('div');
       dot.className = 'rab-dot' + (hex === color ? ' rab-sel' : '');
       dot.dataset.hex = hex;
-      dot.style.background = hex; dot.title = nome;
+      dot.title = nome;
+      dot.style.cssText = `width:20px;height:20px;border-radius:50%;cursor:pointer;border:3px solid ${hex === color ? '#222' : 'transparent'};flex-shrink:0;background:${hex};`;
       dot.addEventListener('click', (e) => {
         e.stopPropagation();
         color = hex;
         setAtivo(true); setBorracha(false);
-        document.querySelectorAll('.rab-popup').forEach(p => p.classList.remove('rab-open'));
+        fecharTodosPopups();
       });
       rowCores.appendChild(dot);
     });
@@ -1167,6 +1187,7 @@
 
     const rowEsp = document.createElement('div');
     rowEsp.className = 'rab-pop-row';
+    rowEsp.style.cssText = 'display:flex;align-items:center;gap:7px;';
     const spanEsp = document.createElement('span');
     spanEsp.textContent = 'Esp:';
     rowEsp.appendChild(spanEsp);
@@ -1174,6 +1195,7 @@
     const slider = document.createElement('input');
     slider.type = 'range'; slider.className = 'rab-slider';
     slider.min = 1; slider.max = 26; slider.value = lineWidth;
+    slider.style.width = '90px';
     slider.addEventListener('click', e => e.stopPropagation());
     slider.addEventListener('input', () => {
       lineWidth = parseInt(slider.value);
@@ -1186,14 +1208,22 @@
     btnT.addEventListener('click', (e) => {
       e.stopPropagation();
       if (Date.now() - lpTime < 800) return;
-      if (popup.classList.contains('rab-open')) { popup.classList.remove('rab-open'); return; }
+      if (popup.classList.contains('rab-open')) {
+        popup.classList.remove('rab-open');
+        popup.style.display = 'none';
+        return;
+      }
       setAtivo(!isEnabled);
     });
     let lpTimer = null, lpTime = 0;
     const abrirPopup = () => {
       lpTime = Date.now();
-      document.querySelectorAll('.rab-popup').forEach(p => { if (p !== popup) p.classList.remove('rab-open'); });
-      popup.classList.toggle('rab-open');
+      const vaiAbrir = !popup.classList.contains('rab-open');
+      fecharTodosPopups();
+      if (vaiAbrir) {
+        popup.classList.add('rab-open');
+        popup.style.display = 'flex';
+      }
     };
     btnT.addEventListener('contextmenu', (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -1210,6 +1240,7 @@
     const btnB = document.createElement('button');
     btnB.className = BASE + ' rab-btn-borracha';
     btnB.title = 'Borracha';
+    estilizarBtn(btnB);
     btnB.appendChild(getSVGIcon('borracha', `<path d='m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21'/><path d='M22 21H7'/><path d='m5 11 9 9'/>`));
     btnB.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1220,6 +1251,7 @@
 
     const btnS = document.createElement('button');
     btnS.className = BASE + ' rab-btn-som';
+    estilizarBtn(btnS);
     btnS.addEventListener('click', (e) => {
       e.stopPropagation();
       somLigado = !somLigado;
@@ -1234,12 +1266,14 @@
     const btnD = document.createElement('button');
     btnD.className = BASE + ' rab-btn-desfazer';
     btnD.title = 'Desfazer (Alt+Z)';
+    estilizarBtn(btnD);
     btnD.appendChild(getSVGIcon('desfazer', `<path d='M3 7v6h6'/><path d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
     btnD.addEventListener('click', (e) => { e.stopPropagation(); desfazer(); });
 
     const btnL = document.createElement('button');
     btnL.className = BASE + ' rab-btn-limpar';
     btnL.title = 'Apagar tudo';
+    estilizarBtn(btnL);
     btnL.appendChild(getSVGIcon('lixeira', `<polyline points='3 6 5 6 21 6'/><path d='M19 6l-1 14H6L5 6'/><path d='M10 11v6'/><path d='M14 11v6'/><path d='M9 6V4h6v2'/>`));
     btnL.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1265,14 +1299,26 @@
       if (isEnabled) {
         btn.style.setProperty('background-color', color, 'important');
         btn.style.setProperty('border-color', color, 'important');
+        btn.style.setProperty('color', '#fff', 'important');
       } else {
-        btn.style.removeProperty('background-color');
-        btn.style.removeProperty('border-color');
+        btn.style.setProperty('background-color', '#fff', 'important');
+        btn.style.setProperty('border-color', '#d4d4d8', 'important');
+        btn.style.setProperty('color', '#52525b', 'important');
       }
+      const svg = btn.querySelector(':scope > svg');
+      if (svg) svg.style.stroke = isEnabled ? '#fff' : '#52525b';
     });
-    raiz.querySelectorAll('.rab-btn-borracha').forEach(btn => btn.classList.toggle('rab-on', isBorracha));
+    raiz.querySelectorAll('.rab-btn-borracha').forEach(btn => {
+      btn.classList.toggle('rab-on', isBorracha);
+      btn.style.setProperty('background-color', isBorracha ? '#d68910' : '#fff', 'important');
+      btn.style.setProperty('border-color', isBorracha ? '#b7770d' : '#d4d4d8', 'important');
+      btn.style.setProperty('color', isBorracha ? '#fff' : '#52525b', 'important');
+      const svg = btn.querySelector(':scope > svg');
+      if (svg) svg.style.stroke = isBorracha ? '#fff' : '#52525b';
+    });
     raiz.querySelectorAll('.rab-btn-som').forEach(btn => {
       btn.classList.toggle('rab-mudo', !somLigado);
+      btn.style.setProperty('color', somLigado ? '#52525b' : '#c0392b', 'important');
       btn.title = somLigado ? 'Som do risco: ligado (toque para silenciar)' : 'Som do risco: mudo (toque para ligar)';
       const icone = somLigado
         ? getSVGIcon('som-on', `<path d='M11 5L6 9H2v6h4l5 4z'/><path d='M15.5 8.5a5 5 0 0 1 0 7'/><path d='M19 5a9 9 0 0 1 0 14'/>`)
@@ -1281,7 +1327,10 @@
       if (antigo) antigo.replaceWith(icone); else btn.prepend(icone);
     });
     raiz.querySelectorAll('.rab-mini-dot').forEach(md => { md.style.background = color; });
-    raiz.querySelectorAll('.rab-dot').forEach(d => d.classList.toggle('rab-sel', d.dataset.hex === color));
+    raiz.querySelectorAll('.rab-dot').forEach(d => {
+      d.classList.toggle('rab-sel', d.dataset.hex === color);
+      d.style.borderColor = d.dataset.hex === color ? '#222' : 'transparent';
+    });
     raiz.querySelectorAll('.rab-slider').forEach(sl => { sl.value = lineWidth; });
   }
 
@@ -1350,7 +1399,7 @@
   function verificarDeslocamento() { ajustarERedesenhar(); }
 
   document.addEventListener('click', (e) => {
-    document.querySelectorAll('.rab-popup').forEach(p => p.classList.remove('rab-open'));
+    fecharTodosPopups();
     atualizarZona();
     if (e.target.closest('button, a, [role="button"], [role="tab"]')) {
       clearTimeout(ajusteTimer);
@@ -1409,7 +1458,6 @@
 
       const floatMenu = document.getElementById('rab-wrapper-float');
       if (floatMenu) {
-        floatMenu.classList.add('rab-show');
         const calcLeft = FLOAT_FOLGA + 'px';
         if (calcLeft !== lastFloatLeft) {
           floatMenu.style.left = calcLeft;
@@ -1430,14 +1478,12 @@
     const btnResponder = botoes.find(b => b.textContent.trim() === 'Responder');
     if (btnResponder && btnResponder.parentElement && !btnResponder.parentElement.querySelector(':scope > .rab-wrapper')) {
       const w = criarBotoes('inline');
-      w.style.marginLeft = '12px';
       btnResponder.parentElement.appendChild(w);
     }
 
     let floatMenu = document.getElementById('rab-wrapper-float');
     if (!floatMenu) {
       floatMenu = criarBotoes('float');
-      floatMenu.classList.add('rab-show');
       document.body.appendChild(floatMenu);
     }
 
@@ -1478,5 +1524,5 @@
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.1 (CSS embutido + auto-limpeza)');
+  console.log('⚡ Rabiscador VerdeQ 9.2 (estilos inline + auto-limpeza)');
 })();
