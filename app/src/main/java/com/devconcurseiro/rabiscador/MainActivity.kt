@@ -112,6 +112,9 @@ class MainActivity : AppCompatActivity() {
             val conn = URL(urlStr).openConnection() as HttpURLConnection
             conn.connectTimeout = 5000
             conn.readTimeout = 5000
+            conn.useCaches = false
+conn.setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
+conn.setRequestProperty("Pragma", "no-cache")
             conn.inputStream.bufferedReader().use { it.readText() }
         } catch (e: Exception) {
             ""
