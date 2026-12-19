@@ -644,35 +644,50 @@
     return r.width > 0 && r.height > 0;
   }
 
-  function escolherAncora(x, y) {
-    const vx = x - window.scrollX;
-    const vy = y - window.scrollY;
-    const larguraTela = document.documentElement.clientWidth || window.innerWidth;
+function ehElementoUtil(el) {
+    if (!el || el === document.body || el === document.documentElement) return false;
+    if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return false;
+    const d = getComputedStyle(el).display;
+    if (d === 'none' || d === 'contents' || d.indexOf('inline') === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
 
+  function blocoUtilEm(vx, vy, larguraTela) {
     let el = null;
     try { el = document.elementFromPoint(vx, vy); } catch (e) {}
-
-    // Sobe até achar um bloco visível válido
     while (el && !ehElementoUtil(el)) {
-      if (el === document.body || el === document.documentElement) { el = null; break; }
+      if (el === document.body || el === document.documentElement) return null;
       el = el.parentElement;
     }
+    if (!el || el.tagName === 'MAIN') return null;
+    const r = el.getBoundingClientRect();
+    // Ignora containers largos demais (fundo da página / wrapper que engloba tudo)
+    if (r.width > larguraTela * 0.85) return null;
+    return el;
+  }
 
-    // Se caiu no fundo/margem (largo demais ou igual ao body/main),
-    // tenta ancorar no bloco central na mesma altura (ex.: card da questão ou comentários)
-    const r = el ? el.getBoundingClientRect() : null;
-    const caiuNaMargem = !el || el.tagName === 'MAIN' || (r && r.width > larguraTela * 0.9);
-    if (caiuNaMargem) {
-      let central = null;
-      try { central = document.elementFromPoint(larguraTela * 0.5, vy); } catch (e) {}
-      while (central && !ehElementoUtil(central)) {
-        if (central === document.body || central === document.documentElement) { central = null; break; }
-        central = central.parentElement;
+  function escolherAncora(x, y, pontos) {
+    const larguraTela = document.documentElement.clientWidth || window.innerWidth;
+
+    // 1. Tenta o ponto exato onde o risco começou
+    let el = blocoUtilEm(x - window.scrollX, y - window.scrollY, larguraTela);
+    if (el) return el;
+
+    // 2. Se começou na margem, percorre alguns pontos do próprio risco até entrar no card
+    if (pontos && pontos.length > 1) {
+      const passo = Math.max(1, Math.floor(pontos.length / 8));
+      for (let i = 1; i < pontos.length; i += passo) {
+        el = blocoUtilEm(pontos[i].x - window.scrollX, pontos[i].y - window.scrollY, larguraTela);
+        if (el) return el;
       }
-      if (central && central.tagName !== 'MAIN') return central;
     }
 
-    return el;
+    // 3. Se o risco inteiro ficou na margem, ancora no botão "Responder" (que sempre desce junto com a questão)
+    const btnResp = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Responder');
+    if (btnResp && ehElementoUtil(btnResp)) return btnResp;
+
+    return null;
   }
 
   function resolverEl(t) {
@@ -849,7 +864,7 @@
     const p = ancoraPend;
     if (!p) return;
     ancoraPend = null;
-    const el = escolherAncora(p.x, p.y);
+    const el = escolherAncora(p.x, p.y, p.t.points);
     const caminho = el ? caminhoDe(el) : null;
     if (!caminho) return;
     const pos = posEl(el);
