@@ -635,58 +635,18 @@
     return { top: r.top + window.scrollY, left: r.left + window.scrollX, vis: r.width > 0 && r.height > 0 };
   }
 
- function ehElementoUtil(el) {
-    if (!el || el === document.body || el === document.documentElement) return false;
-    if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return false;
-    const d = getComputedStyle(el).display;
-    if (d === 'none' || d === 'contents' || d.indexOf('inline') === 0) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  }
-
-function ehElementoUtil(el) {
-    if (!el || el === document.body || el === document.documentElement) return false;
-    if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return false;
-    const d = getComputedStyle(el).display;
-    if (d === 'none' || d === 'contents' || d.indexOf('inline') === 0) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  }
-
-  function blocoUtilEm(vx, vy, larguraTela) {
+  function escolherAncora(x, y) {
     let el = null;
-    try { el = document.elementFromPoint(vx, vy); } catch (e) {}
-    while (el && !ehElementoUtil(el)) {
-      if (el === document.body || el === document.documentElement) return null;
+    try { el = document.elementFromPoint(x - window.scrollX, y - window.scrollY); } catch (e) {}
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return null;
+      const d = getComputedStyle(el).display;
+      if (d !== 'none' && d !== 'contents' && d.indexOf('inline') !== 0) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return el;
+      }
       el = el.parentElement;
     }
-    if (!el || el.tagName === 'MAIN') return null;
-    const r = el.getBoundingClientRect();
-    // Ignora containers largos demais (fundo da página / wrapper que engloba tudo)
-    if (r.width > larguraTela * 0.85) return null;
-    return el;
-  }
-
-  function escolherAncora(x, y, pontos) {
-    const larguraTela = document.documentElement.clientWidth || window.innerWidth;
-
-    // 1. Tenta o ponto exato onde o risco começou
-    let el = blocoUtilEm(x - window.scrollX, y - window.scrollY, larguraTela);
-    if (el) return el;
-
-    // 2. Se começou na margem, percorre alguns pontos do próprio risco até entrar no card
-    if (pontos && pontos.length > 1) {
-      const passo = Math.max(1, Math.floor(pontos.length / 8));
-      for (let i = 1; i < pontos.length; i += passo) {
-        el = blocoUtilEm(pontos[i].x - window.scrollX, pontos[i].y - window.scrollY, larguraTela);
-        if (el) return el;
-      }
-    }
-
-    // 3. Se o risco inteiro ficou na margem, ancora no botão "Responder" (que sempre desce junto com a questão)
-    const btnResp = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Responder');
-    if (btnResp && ehElementoUtil(btnResp)) return btnResp;
-
     return null;
   }
 
@@ -864,7 +824,7 @@ function ehElementoUtil(el) {
     const p = ancoraPend;
     if (!p) return;
     ancoraPend = null;
-    const el = escolherAncora(p.x, p.y, p.t.points);
+    const el = escolherAncora(p.x, p.y);
     const caminho = el ? caminhoDe(el) : null;
     if (!caminho) return;
     const pos = posEl(el);
@@ -977,8 +937,8 @@ function ehElementoUtil(el) {
   let ultimoPonteiro = { tipo: '', t: 0, buttons: 0, apaga: false };
 
   function canetaApagando(e) {
-    if ((e.buttons & 34) !== 0 || e.button === 2 || e.button === 5) return true;
-    try { return !!(window.RabAndroid && window.RabAndroid.botao()); } catch (err) { return false; }
+    if (e && ((e.buttons & 34) !== 0 || e.button === 2 || e.button === 5)) return true;
+    try { return !!(window.RabAndroid && typeof window.RabAndroid.botao === 'function' && window.RabAndroid.botao()); } catch (err) { return false; }
   }
 
   document.addEventListener('pointerdown', (e) => {
@@ -986,21 +946,28 @@ function ehElementoUtil(el) {
     if (e.pointerType !== 'pen') return;
     if (!isEnabled || isDrawing || isUIToque(e)) return;
     if (cfg.dedoDesenha && naZonaRolagem(e.clientX)) return;
+    e.preventDefault();
     penId = e.pointerId;
     penInicio = { t: Date.now(), x: e.clientX, y: e.clientY, apagar: ultimoPonteiro.apaga };
     iniciarTraco(e.pageX, e.pageY, ultimoPonteiro.apaga, e.pressure);
-    somComecar(!!(tracoAtual && tracoAtual.eraser), e.pressure, e.pageX, e.pageY);
+    somComecar(ultimoPonteiro.apaga || isBorracha, e.pressure, e.pageX, e.pageY);
   }, true);
 
   let ultimoRaw = 0;
   function moverCaneta(e) {
     ultimoPonteiro.t = Date.now();
     if (penId === null || e.pointerId !== penId || !isDrawing) return false;
+    const apagandoAgora = canetaApagando(e);
+    if (apagandoAgora) {
+      ultimoPonteiro.apaga = true;
+      if (penInicio) penInicio.apagar = true;
+      if (tracoAtual) { tracoAtual = null; somParar(); }
+    }
     const lista = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     if (lista.length) lista.forEach((c) => adicionarPontoTraco(c.pageX, c.pageY, c.pressure));
     else adicionarPontoTraco(e.pageX, e.pageY, e.pressure);
     processarDesenhoPendente();
-    somMover(e.pageX, e.pageY, e.pressure);
+    if (!apagandoAgora) somMover(e.pageX, e.pageY, e.pressure);
     return true;
   }
   document.addEventListener('pointerrawupdate', (e) => {
@@ -1106,12 +1073,7 @@ function ehElementoUtil(el) {
   function concluirGesto(cx, cy, inicio, normal) {
     const toque = normal && inicio && tracoAtual &&
       Date.now() - inicio.t < 450 && extensaoTraco(tracoAtual.points) < 8;
-    if (toque && !inicio.apagar && elementoClicavel(cx, cy)) {
-      tracoAtual.points = tracoAtual.points.slice(0, 1);
-      finalizarTraco();
-      redesenharTudo();
-      clicarEm(cx, cy);
-    } else if (toque && tracoAtual.points.length === 1) {
+    if (toque && tracoAtual.points.length === 1) {
       const p = tracoAtual.points[0];
       tracoAtual.points.push({ x: p.x + 0.01, y: p.y, p: p.p });
       finalizarTraco();
@@ -1597,5 +1559,7 @@ function ehElementoUtil(el) {
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.4 (sem barra lateral + barra inferior só em questão grande)');
+  console.log('⚡ Rabiscador VerdeQ 9.5 (borracha por stroke no botão da S Pen + sem clique com a caneta)');
 })();
+
+Configuring digital stylus button behavior
