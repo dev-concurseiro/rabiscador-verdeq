@@ -1,0 +1,300 @@
+/* ==========================================
+ * WRAPPERS E CONTAINERS
+ * ========================================== */
+.rab-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin: 0 0 0 2px;
+  padding: 0;
+  vertical-align: middle;
+  line-height: 0;
+}
+
+#rab-wrapper-float {
+display: none;
+position: fixed;
+left: 15px;
+top: 50%;
+transform: translateY(-50%);
+flex-direction: column;
+gap: 6px;
+z-index: 2147483647;
+background: rgba(255, 255, 255, 0.95);
+padding: 6px;
+border-radius: 8px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+border: 1px solid #ccc;
+}
+
+#rab-wrapper-float.rab-show {
+display: flex;
+}
+
+/* Pouco espaço à esquerda do card: botões menores */
+#rab-wrapper-float.rab-compact { padding: 3px; gap: 3px; }
+#rab-wrapper-float.rab-compact .rab-btn {
+  width: 30px !important; height: 30px !important;
+  min-width: 30px !important; min-height: 30px !important;
+  margin: 0 !important;
+}
+#rab-wrapper-float.rab-compact .rab-btn svg { width: 18px; height: 18px; }
+
+/* ==========================================
+ * ESTILO GERAL DOS BOTÕES (Baseado no Topo)
+ * ========================================== */
+.rab-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;        /* Tamanho alterado para 40px */
+  height: 40px !important;       /* Tamanho alterado para 40px */
+  min-width: 40px !important;    /* Tamanho alterado para 40px */
+  min-height: 40px !important;   /* Tamanho alterado para 40px */
+  border-radius: 4px !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  margin: 0 1px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+  user-select: none !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+  color: #555 !important;
+  transition: background .12s, border-color .12s, color .12s !important;
+}
+
+.rab-btn:hover {
+  background: #f0f0f0 !important;
+}
+
+/* ==========================================
+ * VARIAÇÕES DE CONTEXTO (Lateral e Baixo)
+ * ========================================== */
+
+/* 1. Menu Flutuante Lateral */
+#rab-wrapper-float .rab-btn {
+background: #fff !important;
+border: 1px solid #ccc !important;
+}
+
+/* A regra acima (por #id) vencia as de estado ativo: botões ativos na barra lateral ficavam brancos */
+#rab-wrapper-float .rab-btn-borracha.rab-on {
+  background: #d68910 !important;
+  border-color: #b7770d !important;
+  color: #fff !important;
+}
+#rab-wrapper-float .rab-btn-som.rab-mudo { color: #c0392b !important; }
+
+/* 2. Botões inline do QConcursos (linha de ações e cabeçalho da questão) */
+.rab-wrapper { flex-shrink: 0; align-self: center; order: 2; }
+
+.rab-wrapper .rab-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border: 1px solid #d4d4d8 !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  margin: 0 2px !important;
+  color: #52525b !important;
+}
+.rab-wrapper .rab-btn:hover { background: #f4f4f5 !important; color: #18181b !important; }
+.rab-wrapper .rab-btn svg { width: 20px; height: 20px; }
+
+/* No cabeçalho, os popups abrem para BAIXO (para não sumirem sob a barra do topo) */
+.rab-wrapper-topo { order: 3; margin-left: 4px; }
+.rab-wrapper-topo .rab-popup { bottom: auto; top: calc(100% + 6px); }
+
+/* ==========================================
+ * ESTADOS ATIVOS (ON)
+ * ========================================== */
+.rab-btn-toggle.rab-on {
+  color: #fff !important;
+  border-radius: 4px !important;
+  animation: rab-pulse 1.8s infinite;
+}
+.rab-btn-toggle.rab-on svg { stroke: #fff !important; }
+
+@keyframes rab-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.15); }
+  50%      { box-shadow: 0 0 0 6px rgba(0, 0, 0, 0); }
+}
+
+.rab-btn-borracha.rab-on {
+  background: #d68910 !important;
+  border-color: #b7770d !important;
+  color: #fff !important;
+}
+.rab-btn-borracha.rab-on svg { stroke: #fff !important; }
+
+/* Som do risco em mudo */
+.rab-btn-som.rab-mudo { color: #c0392b !important; }
+
+.rab-btn-pressao.rab-on {
+  background: #2c7a7b !important;
+  border-color: #1f5a5b !important;
+  color: #fff !important;
+}
+.rab-btn-pressao.rab-on svg { stroke: #fff !important; }
+
+/* ==========================================
+ * POPUPS DE CORES
+ * ========================================== */
+.rab-popup {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.2);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2147483648;
+  min-width: 140px;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 12px;
+  color: #333;
+  white-space: nowrap;
+}
+
+#rab-wrapper-float .rab-popup {
+bottom: auto;
+top: 0;
+left: calc(100% + 8px);
+transform: none;
+}
+
+.rab-popup.rab-open { display: flex; }
+.rab-pop-row { display: flex; align-items: center; gap: 7px; }
+
+.rab-dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  cursor: pointer; border: 3px solid transparent;
+  flex-shrink: 0; transition: transform .1s, border-color .1s;
+}
+.rab-dot:hover { transform: scale(1.2); }
+.rab-dot.rab-sel { border-color: #222; }
+
+.rab-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 90px; height: 4px; background: #ddd;
+  border-radius: 4px; outline: none; cursor: pointer;
+}
+.rab-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #555; cursor: pointer;
+}
+
+.rab-mini-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  position: absolute; bottom: 3px; right: 3px;
+  border: 1px solid rgba(0,0,0,.25);
+  pointer-events: none;
+}
+
+/* ==========================================
+ * CANVAS E CURSORES
+ * ========================================== */
+#rabisco-canvas {
+position: absolute;
+top: 0; left: 0;
+z-index: 2147483640;
+pointer-events: none !important;
+}
+body.rab-modo-desenho,
+body.rab-modo-desenho * {
+  cursor: crosshair !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+body.rab-modo-borracha,
+body.rab-modo-borracha * {
+  cursor: cell !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+body.rab-modo-desenho .rab-btn, body.rab-modo-borracha .rab-btn,
+body.rab-modo-desenho a,        body.rab-modo-borracha a,
+body.rab-modo-desenho button,   body.rab-modo-borracha button,
+body.rab-modo-desenho input,    body.rab-modo-borracha input {
+  cursor: pointer !important;
+  user-select: auto !important;
+  -webkit-user-select: auto !important;
+}
+
+/* ==========================================
+ * CONFIGURAÇÃO DA ÁREA DE ROLAGEM (dedo)
+ * ========================================== */
+.rab-popup-cfg { min-width: 210px; left: auto; right: 0; transform: none; }
+.rab-hint { font-size: 11px; color: #777; }
+.rab-seg {
+  padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px;
+  background: #fff; cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.rab-seg.rab-sel { background: #2980b9; border-color: #2980b9; color: #fff; }
+.rab-zslider {
+  -webkit-appearance: none; appearance: none;
+  width: 80px; height: 4px; background: #ddd;
+  border-radius: 4px; outline: none; cursor: pointer;
+}
+.rab-zslider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #555; cursor: pointer;
+}
+#rab-zona-rolagem {
+  display: none; position: fixed; top: 0; bottom: 0;
+  z-index: 2147483641; pointer-events: none; box-sizing: border-box;
+  background: rgba(41, 128, 185, 0.15);
+  border-left: 2px dashed rgba(41, 128, 185, 0.7);
+  border-right: 2px dashed rgba(41, 128, 185, 0.7);
+}
+#rab-zona-rolagem::after {
+  content: 'SÓ ROLA'; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  font: 600 12px 'Segoe UI', sans-serif; letter-spacing: 1px;
+  color: rgba(41, 128, 185, 0.9); white-space: nowrap;
+}
+
+/* Diagnóstico de toque (visível só com o popup de configuração aberto) */
+#rab-zona-rolagem::before {
+  content: attr(data-diag); display: none; position: absolute; top: 12px;
+  width: max-content; padding: 6px 8px; border-radius: 6px;
+  background: rgba(255,255,255,.95); border: 1px solid rgba(41,128,185,.6);
+  font: 11px/1.4 monospace; color: #222; white-space: pre;
+}
+#rab-zona-rolagem.rab-zona-diag::before { display: block; }
+#rab-zona-rolagem[data-lado="direita"]::before  { right: 100%; margin-right: 8px; }
+#rab-zona-rolagem[data-lado="esquerda"]::before { left: 100%;  margin-left: 8px; }
+
+
+/* ==========================================
+ * TESOURA (descartar alternativa) DENTRO DA ALTERNATIVA
+ * O site a coloca fora do card, em cima da borda; aqui ela fica dentro da linha, à esquerda, alinhada com a letra.
+ * ========================================== */
+label[data-e2e="question-alternative"] > span.print-hidden {
+  position: static !important;
+  transform: none !important;
+  translate: none !important;   /* Tailwind v4 usa a propriedade `translate`, não `transform` */
+  scale: none !important;
+  rotate: none !important;
+  align-self: center !important;
+  left: auto !important;
+  top: auto !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  order: 0 !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
