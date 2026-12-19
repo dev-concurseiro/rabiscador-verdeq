@@ -75,27 +75,7 @@ class MainActivity : AppCompatActivity() {
             val js = baixarTexto("$JS_URL?t=$ts")
 
             runOnUiThread {
-                if (css.isNotBlank()) {
-                    val cssEscapado = css
-                        .replace("\\", "\\\\")
-                        .replace("`", "\\`")
-                        .replace("$", "\\$")
-                    view?.evaluateJavascript(
-                        """
-                        (function(){
-                          window.__rabAplicarCss = function() {
-                            if (document.getElementById('rab-style-remoto')) return;
-                            var s = document.createElement('style');
-                            s.id = 'rab-style-remoto';
-                            s.textContent = `$cssEscapado`;
-                            document.head.appendChild(s);
-                          };
-                          window.__rabAplicarCss();
-                        })();
-                        """.trimIndent(),
-                        null
-                    )
-                }
+                
 
                 if (js.isNotBlank()) {
                     view?.evaluateJavascript(js, null)
