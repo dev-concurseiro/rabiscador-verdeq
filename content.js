@@ -1,5 +1,48 @@
 (function () {
   'use strict';
+  /* css embutido*/
+  (function injetarCssInline() {
+  if (document.getElementById('rab-style-inline')) return;
+  const s = document.createElement('style');
+  s.id = 'rab-style-inline';
+  s.textContent = `
+    .rab-wrapper { display:inline-flex; align-items:center; gap:0; margin:0 0 0 8px; vertical-align:middle; line-height:0; }
+    #rab-wrapper-float {
+      display:none; position:fixed; left:12px; top:50%; transform:translateY(-50%);
+      flex-direction:column; gap:6px; z-index:2147483647;
+      background:rgba(255,255,255,0.95); padding:6px; border-radius:8px;
+      box-shadow:0 4px 15px rgba(0,0,0,0.2); border:1px solid #ccc;
+    }
+    #rab-wrapper-float.rab-show { display:flex !important; }
+    .rab-btn {
+      display:inline-flex !important; align-items:center !important; justify-content:center !important;
+      width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important;
+      border-radius:8px !important; background:#fff !important; border:1px solid #d4d4d8 !important;
+      cursor:pointer !important; padding:0 !important; margin:0 2px !important; position:relative !important;
+      color:#52525b !important;
+    }
+    .rab-btn-toggle.rab-on { color:#fff !important; }
+    .rab-btn-toggle.rab-on svg { stroke:#fff !important; }
+    .rab-btn-borracha.rab-on { background:#d68910 !important; border-color:#b7770d !important; color:#fff !important; }
+    .rab-btn-borracha.rab-on svg { stroke:#fff !important; }
+    .rab-btn-som.rab-mudo { color:#c0392b !important; }
+    .rab-popup {
+      position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
+      background:#fff; border:1px solid #ccc; border-radius:8px; padding:10px;
+      box-shadow:0 4px 18px rgba(0,0,0,.2); display:none; flex-direction:column; gap:8px;
+      z-index:2147483648; min-width:140px; font-family:sans-serif; font-size:12px; color:#333;
+    }
+    #rab-wrapper-float .rab-popup { bottom:auto; top:0; left:calc(100% + 8px); transform:none; }
+    .rab-popup.rab-open { display:flex !important; }
+    .rab-pop-row { display:flex; align-items:center; gap:7px; }
+    .rab-dot { width:20px; height:20px; border-radius:50%; cursor:pointer; border:3px solid transparent; flex-shrink:0; }
+    .rab-dot.rab-sel { border-color:#222; }
+    .rab-slider { width:90px; }
+    .rab-mini-dot { width:7px; height:7px; border-radius:50%; position:absolute; bottom:3px; right:3px; border:1px solid rgba(0,0,0,.25); pointer-events:none; }
+    #rabisco-canvas { position:absolute; top:0; left:0; z-index:2147483640; pointer-events:none !important; }
+  `;
+  (document.head || document.documentElement).appendChild(s);
+})();
 
   /* ==========================================
    * 1. ESTADO GLOBAL E VARIÁVEIS
