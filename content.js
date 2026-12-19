@@ -15,25 +15,21 @@
   // Pressão da caneta: traço mais fino/grosso conforme o aperto (padrão: ligada)
   const usarPressao = true;
 
-/* ==========================================
+  /* ==========================================
    * SOM DO RISCO (gravações reais da S Pen via Web Audio, com fallback sintético)
-   * O volume, brilho e pitch acompanham a velocidade e a pressão da caneta.
-   * Parado = silêncio. A borracha usa a gravação real borracha.mp3.
    * ========================================== */
   let somLigado = true;
   try { somLigado = localStorage.getItem('rabisco_som_v1') !== '0'; } catch (e) {}
 
-  const SOM_VEL_REF = 480;    // velocidade (px/s) em que o som chega ao volume máximo
-  const SOM_VEL_MIN = 14;     // abaixo desta velocidade (caneta parada na tela), o som zera (permite desacelerar no topo das curvas)
-  const SOM_VOLUME = 1.35;    // volume máximo (o volume de mídia do tablet também vale)
+  const SOM_VEL_REF = 480;
+  const SOM_VEL_MIN = 14;
+  const SOM_VOLUME = 1.35;
 
-  // Nomes exatos dos arquivos dentro de app/src/main/assets/som/
   const SOM_ARQUIVOS = {
     stylus:   ['caneta.mp3'],
     borracha: []
   };
 
-  // Timbre do som sintético (usado apenas como reserva se algum .mp3 falhar).
   const SOM_TIMBRES = {
     suave: { hp: 300, lpMin: 1600, lpMax: 3200, rug: 95,  prof: 0.70, vol: 1.2 },
     macio: { hp: 240, lpMin: 1200, lpMax: 2400, rug: 70,  prof: 0.75, vol: 1.4 }
@@ -44,7 +40,7 @@
     borracha: { nome: 'Borracha', hp: 220, lpMin: 1900, lpMax: 1900, rug: 32, prof: 0.60, vol: 1.0 }
   };
   const SOM_ESTILOS = ['stylus'];
-  const SOM_VOL_GRAVACAO = 1.75;  // ganho suave para os áudios da S Pen
+  const SOM_VOL_GRAVACAO = 1.75;
   let somPerfil = 'stylus';
   try { const sp = localStorage.getItem('rabisco_som_perfil_v1'); if (sp && SOM_ESTILOS.includes(sp)) somPerfil = sp; } catch (e) {}
 
@@ -53,7 +49,6 @@
                 ativo: false, apagar: false, vel: 0, dist: 0, t: 0, tEvt: 0, x: 0, y: 0, dxAnt: 0, dyAnt: 0,
                 hist: [], ax: 0, ay: 0, sx: 0, sy: 0, sLen: 0, dipT: 0, dipMin: 1, dipAg: 0, fase: 0, m: 0, tM: 0, vAnt: 0, tAnt: 0, boost: 0, alvoAnt: 0, tAtualiza: 0 };
 
-  // ----- som sintético (reserva) -----
   function somTextura(ctx, nomePerfil) {
     if (som.tex[nomePerfil]) return som.tex[nomePerfil];
     const p = SOM_PERFIS[nomePerfil];
@@ -98,8 +93,6 @@
     lp.frequency.value = p.lpMin;
   }
 
-  // ----- gravações reais -----
-  // Deixa a gravação "em loop": corta as pontas do codec e mistura o fim com o começo (sem estalo)
   function somLoop(ctx, b) {
     const sr = b.sampleRate, trim = 1200, xf = Math.floor(sr * 0.1);
     const N = b.length - 2 * trim, L = N - xf;
@@ -116,8 +109,6 @@
     return out;
   }
 
-  // Nível alvo (RMS) das gravações. A gravação original da caneta é MUITO baixa (~ -48 dBFS), então ela é
-  // normalizada ao carregar; os picos raros são arredondados (tanh) para não estourar.
   const SOM_RMS_ALVO = 0.10;
   function somNormalizar(b) {
     let q = 0, n = 0;
@@ -164,7 +155,6 @@
     return som.carregando[id];
   }
 
-  // ----- reprodução -----
   function somIniciarFonteBor() {}
   function somPararFonteBor() {}
 
@@ -189,7 +179,7 @@
       const brilhoGeral = ctx.createBiquadFilter(); brilhoGeral.type = 'highshelf';
       brilhoGeral.frequency.value = 3000; brilhoGeral.gain.value = SOM_BRILHO_DB;
       mix.connect(brilhoGeral); brilhoGeral.connect(ganho); ganho.connect(ctx.destination);
-      const camada = () => {                              // volume da camada -> filtros -> mix
+      const camada = () => {
         const g = ctx.createGain(); g.gain.value = 0;
         const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.Q.value = 0.55;
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5;
@@ -205,7 +195,6 @@
     return som.ctx;
   }
 
-  // Um traço novo = uma gravação sorteada, começando num ponto aleatório
   function somIniciarFontePen() {
     const ctx = som.ctx;
     somPararFontePen();
@@ -214,10 +203,10 @@
     if (banco && banco.length) {
       buf = banco[Math.floor(Math.random() * banco.length)];
       som.sintetico = false;
-      som.hpPen.frequency.value = 320;                     // mantém o corpo suave do papel sem embolar
-      som.lpPen.frequency.value = 3000;                    // timbre macio e aveludado estilo Samsung Notes
+      som.hpPen.frequency.value = 320;
+      som.lpPen.frequency.value = 3000;
     } else {
-      buf = somTextura(ctx, somPerfil);                    // reserva enquanto as gravações não carregam
+      buf = somTextura(ctx, somPerfil);
       som.sintetico = true;
       somFiltros(som.hpPen, som.lpPen, somPerfil);
     }
@@ -228,7 +217,6 @@
     f.start(0, Math.random() * buf.duration);
     som.fontePen = { f, g };
   }
-
 
   function somPararFontePen() {
     const x = som.fontePen;
@@ -250,7 +238,6 @@
     return somCarregarBanco(id);
   }
 
-  // Toca um pedacinho do som escolhido (ao trocar de estilo)
   function somPrever() {
     if (!somLigado) return;
     const ctx = somInit();
@@ -278,7 +265,7 @@
     const t = ctx.currentTime;
     somPararFontePen();
     somPararFonteBor();
-    somSilenciarAgora(0.005);                              // começa em silêncio até haver movimento real
+    somSilenciarAgora(0.005);
     if (!apagar) {
       somIniciarFontePen();
     }
@@ -286,25 +273,21 @@
     som.gBor.gain.setTargetAtTime(0, t, 0.01);
   }
 
-  // ----- Resposta do som ao movimento -----
-  const SOM_TETO = 0.58;          // volume máximo suave, sem estourar
-  const SOM_JANELA_MS = 28;       // janela curta para acompanhar curvas fechadas (como no "m") sem atraso
-  const SOM_ESQUINA_COS = 0.15;   // só considera esquina acima de ~81° (curvas redondas fluem sem corte)
-  const SOM_ESQUINA_MIN = 4;      // px mínimos de cada trecho para medir a direção
-  const SOM_QUEDA = 0.28;         // respiração suave nas curvas, sem apagar o traço contínuo
-  const SOM_SURTO = 0.14;         // leve abertura logo após a curva
-  // Tom e brilho naturais e suaves (ponta de feltro/papel do Samsung Notes)
+  const SOM_TETO = 0.58;
+  const SOM_JANELA_MS = 28;
+  const SOM_ESQUINA_COS = 0.15;
+  const SOM_ESQUINA_MIN = 4;
+  const SOM_QUEDA = 0.28;
+  const SOM_SURTO = 0.14;
   const SOM_TOM = 1.03;
   const SOM_BRILHO_DB = -1.5;
-  // Direção contínua (arcos do "m", "n", "u", "o"): modulação contínua conforme o ângulo do traço
-  const SOM_DIRECAO_TOM = 0.065;      // +-6.5% no tom entre subida e descida do arco
-  const SOM_DIRECAO_BRILHO = 0.26;    // +-26% na abertura do filtro passa-baixa
-  const SOM_DIRECAO_VOL = 0.11;       // +-11% no volume entre subida e descida
-  const SOM_DIRECAO_GRAUS = -45;      // direção "aberta": -45° = para cima e à direita
-  const SOM_DIRECAO_SUAVE_MS = 26;    // acompanha a mudança de direção nos arcos curtos sem engasgar
-  const SOM_ALTERNA = 0.025;          // diferença sutil entre arcos
+  const SOM_DIRECAO_TOM = 0.065;
+  const SOM_DIRECAO_BRILHO = 0.26;
+  const SOM_DIRECAO_VOL = 0.11;
+  const SOM_DIRECAO_GRAUS = -45;
+  const SOM_DIRECAO_SUAVE_MS = 26;
+  const SOM_ALTERNA = 0.025;
 
-  // Troca, sem estalo, para outro ponto da gravação (apenas em vértices muito fechados)
   function somTrocarTrecho() {
     const ctx = som.ctx, atual = som.fontePen;
     if (!ctx || !atual || !atual.f.buffer) return;
@@ -326,10 +309,8 @@
     const agudez = Math.min(1, (SOM_ESQUINA_COS - cos) / (SOM_ESQUINA_COS + 1));
     som.dipT = agora;
     som.dipAg = agudez;
-    // Em curvas contínuas (como os arcos do "m"), mantém pelo menos 35% do som para não engasgar
     som.dipMin = Math.max(0.35, 1 - SOM_QUEDA * 1.15 * agudez);
     som.fase ^= 1;
-    // Só troca o trecho da gravação em bicos muito agudos (> ~105°), preservando a continuidade das curvas
     if (agudez > 0.45) somTrocarTrecho();
   }
 
@@ -356,7 +337,6 @@
     if (som.apagar && !som.fonteBor) return;
     const agora = performance.now();
 
-    // Ignora micro-tremores do digitalizador quando a caneta está parada encostada na tela
     const movPx = Math.hypot(x - som.x, y - som.y);
     if (movPx < 0.75) {
       if (agora - som.tEvt > 35 && som.alvoAnt > 0) {
@@ -373,7 +353,6 @@
     h.push({ t: agora, x, y });
     while (h.length > 2 && agora - h[0].t > SOM_JANELA_MS) h.shift();
 
-    // Direção: compara o trecho atual com o anterior (só depois de andar o mínimo, para ignorar tremida)
     const dxA = x - som.ax, dyA = y - som.ay, dA = Math.hypot(dxA, dyA);
     if (dA >= SOM_ESQUINA_MIN) {
       if (som.sLen > 0) {
@@ -391,10 +370,9 @@
     const span = h[h.length - 1].t - h[0].t;
     if (span < 6) return;
     const k = Math.max(0.5, Math.min(3, window.innerWidth / (window.screen.width || window.innerWidth)));
-    const v = len / span * 1000 / Math.sqrt(k);   // px/s (corrigido pelo zoom do modo desktop)
+    const v = len / span * 1000 / Math.sqrt(k);
     som.vel = v;
 
-    // Se a caneta estiver parada na tela, corta o som
     if (v < SOM_VEL_MIN || len < 0.9) {
       som.boost = 0;
       som.vAnt = v;
@@ -403,7 +381,6 @@
       return;
     }
 
-    // Aceleração: arrancada dá um reforço suave que decai rápido
     som.boost *= 0.90;
     if (agora - som.tAnt >= 20) {
       const a = (v - som.vAnt) / (agora - som.tAnt) * 1000;
@@ -427,7 +404,6 @@
       return;
     }
 
-    // Direção contínua: usa os últimos pontos da curva para resposta imediata na subida e descida dos arcos
     {
       const h0 = h.length > 3 ? h[h.length - 3] : h[0];
       const h1 = h[h.length - 1];
@@ -440,18 +416,15 @@
     }
     const mDir = som.m;
 
-    // Forma da curva e tom alternado entre subida e descida
     const f = somFatorEsquina(agora);
     const sinal = som.fase ? 1 : -1;
     const tom = (1 + sinal * SOM_ALTERNA) * (1 + SOM_DIRECAO_TOM * mDir);
 
-    // Curva suave (nv^0.75): mantém presença nas curvas arredondadas sem estridência
     const alvo = Math.min(SOM_TETO * Math.pow(nv, 0.75) * (0.75 + 0.5 * p) * f * (1 + SOM_DIRECAO_VOL * mDir), 0.85);
     som.ganho.gain.cancelScheduledValues(t);
     som.ganho.gain.setTargetAtTime(alvo, t, alvo > som.alvoAnt ? 0.012 : 0.022);
     som.alvoAnt = alvo;
 
-    // Filtro passa-baixa controlado para manter o timbre aveludado e sem estridência
     const brilho = (0.90 + 0.12 * Math.min(1.25, f)) * (1 + sinal * SOM_ALTERNA) * (1 + SOM_DIRECAO_BRILHO * mDir);
     if (!som.sintetico && som.fontePen) {
       som.lpPen.frequency.setTargetAtTime((2100 + nv * 1700) * brilho, t, 0.03);
@@ -471,7 +444,6 @@
     somPararFonteBor();
   }
 
-  // Caneta parada (ainda encostada) = silêncio imediato; sem uso por alguns segundos = suspende o áudio
   let somOcioso = 0;
   setInterval(() => {
     if (!som.ctx) return;
@@ -487,50 +459,46 @@
       if (somOcioso > 4000 && som.ctx.state === 'running') { try { som.ctx.suspend(); } catch (e) {} somOcioso = 0; }
     } else somOcioso = 0;
   }, 20);
+
   let color      = '#e74c3c';
   let lineWidth  = 4;
   let saveTimer  = null;
 
-  // Elementos do Canvas
   let ctx        = null;
   let canvas     = null;
 
-  // Variáveis de Performance
   let ancora     = null;
   let ancoraTopo = 0;
-  let hasPendingDraw = false;
   let ultimoPontoDesenhado = 0;
   let lastFloatLeft = '';
 
-  // Âncoras por traço: cada traço acompanha o elemento da página onde ele começou
-  const elTraco = new WeakMap();   // traço -> elemento âncora (fora do localStorage)
-  const ocultos = new WeakSet();   // traços cuja âncora não está visível agora (ex.: comentários fechados)
+  const elTraco = new WeakMap();
+  const ocultos = new WeakSet();
   let ancoraElTraco = null;
   let verifTimer = null;
 
-  // Canvas "em janela": só cobre a área visível (+ margem), em alta resolução, em vez da página inteira
-  let escala   = 1;   // pixels do canvas por pixel CSS (nitidez)
-  let janelaY  = 0;   // topo da janela, em coordenadas da página
+  let escala   = 1;
+  let janelaY  = 0;
   let janelaH  = 0;
   let janelaW  = 0;
   let paginaH  = 0;
 
-  // Entrada por toque: S-Pen risca, dedo rola (a menos que "dedo desenha" esteja ativo)
   let ultimoToque = 0;
   let touchIdDesenho = null;
-  let touchInicio = null;   // { t, x, y } do toque que está riscando (para reconhecer um "toque simples")
-  let penId = null;         // pointerId da caneta que está riscando/apagando agora
-  let penInicio = null;     // { t, x, y, apagar } do gesto da caneta
+  let touchInicio = null;
+  let penId = null;
+  let penInicio = null;
 
-  // Configuração da área de rolagem (vale para todas as páginas)
-  const CFG_KEY = 'rabisco_cfg_v1';
-  // Dedo só rola a página; só a S-Pen risca (a antiga área de rolagem do dedo foi removida)
   const cfg = { dedoDesenha: false, lado: 'direita', largura: 20 };
-  function salvarCfg() {}
-
   const SAVE_DELAY = 900;
-  // --- Específico do QConcursos ---
-  const CARD_SEL = '[data-e2e="question-item"]';
+
+  // --- Específico do VerdeQ ---
+  const CARD_SEL = 'main, [role="main"], body';
+  const ANCORA_SELECTORS = ['main', '[role="main"]', 'article', 'body'];
+  const APAGAR_SALVO_AO_TROCAR = true;
+  const FLOAT_FOLGA = 12;
+  const DIAGNOSTICO = false;
+  const BAIXA_LATENCIA = false;
 
   const diag = { down: 0, move: 0, raw: 0, up: 0, cancel: 0, sel: 0, ctx: 0, touch: '-', ult: '-' };
   let diagTimer = null;
@@ -554,7 +522,6 @@
     }, 120);
   }
 
-  // Se algo do rabiscador falhar, mostra o erro numa caixinha (toque nela para fechar)
   function mostrarErro(msg) {
     try {
       let box = document.getElementById('rab-erro');
@@ -572,18 +539,8 @@
   window.addEventListener('error', (ev) => {
     if (ev && ev.message && /rab|tra[cç]o|canvas|ctx/i.test(ev.message + (ev.filename || ''))) mostrarErro(ev.message + ' (linha ' + ev.lineno + ')');
   });
-  const ANCORA_SELECTORS = [CARD_SEL, '.question-list-item', 'main', 'body'];
-  // true = ao sair de uma questão, o rabisco salvo dela também é apagado (comportamento "apagar ao mudar")
-  const APAGAR_SALVO_AO_TROCAR = true;
-  // Distância (px) entre a barra lateral e o card, para não cobrir a tesoura das alternativas
-  const FLOAT_FOLGA = 50;
-  // Painel de diagnóstico da caneta (canto inferior esquerdo). Ponha false quando tudo estiver funcionando.
-  const DIAGNOSTICO = false;
-  // Canvas "desincronizado": o traço vai à tela sem esperar o próximo quadro da página (menos atraso).
-  // Se o traço parecer se mover em relação ao texto ao rolar a página, troque para false.
-  const BAIXA_LATENCIA = false;
 
-  function chave(id) { return 'rabisco_qc_v1_' + id; }
+  function chave(id) { return 'rabisco_vq_v1_' + id; }
   function storageKey() {
     return chave(questaoIdAtual || getQuestaoId() || 'sem-id');
   }
@@ -606,7 +563,6 @@
     return top;
   }
 
-  // Altura real da página, sem contar o próprio canvas (que ficaria só crescendo)
   function medirPaginaH() {
     const antes = canvas ? canvas.style.display : '';
     if (canvas) canvas.style.display = 'none';
@@ -623,13 +579,11 @@
     ctx.restore();
   }
 
-  // Posiciona a janela do canvas ao redor da tela atual. Retorna true se mudou (precisa redesenhar).
   function posicionarJanela(forcar) {
     if (!canvas || !ctx) return false;
     const vh = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0) || 800;
     const novaEscala = Math.min(window.devicePixelRatio || 1, 2);
     const w  = document.documentElement.clientWidth || window.innerWidth;
-    // Janela do canvas: ~1,5 a 2,4 telas de altura e no máximo 4096 px reais (acima disso fica lento)
     const alvoH = Math.round(Math.max(vh * 1.5, Math.min(Math.max(paginaH, vh), vh * 2.4, 4096 / novaEscala)));
     const margem = (alvoH - vh) / 2;
     const sy = window.scrollY;
@@ -654,14 +608,14 @@
     if (document.getElementById('rabisco-canvas')) return;
     canvas = document.createElement('canvas');
     canvas.id = 'rabisco-canvas';
+    // Estilo inline garante que o canvas fique sempre por cima de tudo, mesmo antes do CSS carregar
+    canvas.style.cssText = 'position:absolute;top:0;left:0;z-index:2147483640;pointer-events:none;';
     document.body.appendChild(canvas);
     ctx = canvas.getContext('2d', BAIXA_LATENCIA ? { alpha: true, desynchronized: true } : { alpha: true });
     paginaH = medirPaginaH();
     posicionarJanela(true);
   }
 
-  // O site é React: se ele recriar o <body>, o canvas sai do DOM e o traço "desaparece".
-  // Aqui o canvas é recolocado (o mesmo elemento, com o mesmo contexto) sempre que sumir.
   function garantirCanvas() {
     if (!canvas || !ctx) { criarCanvas(); return; }
     if (!canvas.isConnected && document.body) {
@@ -673,7 +627,7 @@
   }
 
   /* ==========================================
-   * 2b. ÂNCORAS: o traço segue o elemento onde começou
+   * 2b. ÂNCORAS
    * ========================================== */
   function caminhoDe(el) {
     const partes = [];
@@ -692,7 +646,6 @@
     return { top: r.top + window.scrollY, left: r.left + window.scrollX, vis: r.width > 0 && r.height > 0 };
   }
 
-  // Menor elemento "de bloco" sob o ponto: parágrafo, item de lista, etc.
   function escolherAncora(x, y) {
     let el = null;
     try { el = document.elementFromPoint(x - window.scrollX, y - window.scrollY); } catch (e) {}
@@ -717,7 +670,6 @@
     return el;
   }
 
-  // Reposiciona cada traço conforme a posição ATUAL do seu elemento. Retorna true se algo mudou.
   function alinharTracos() {
     let mudou = false;
     const cache = new Map();
@@ -745,7 +697,6 @@
     if (!canvas || !ctx || isDrawing) return;
     let mudou = false;
 
-    // Traços antigos (sem âncora própria): comportamento antigo, seguindo a âncora global
     const novoTop = getAncoraTop();
     const delta   = novoTop - ancoraTopo;
     if (Math.abs(delta) > 1) {
@@ -785,14 +736,12 @@
     }
   }
 
-  // Espessura do segmento a→b conforme a pressão média (0 a 1); sem pressão = espessura normal
   function larguraSegmento(t, a, b) {
     if (!t.pr || t.eraser || a.p === undefined || b.p === undefined) return t.width;
     const f = 0.35 + 1.25 * ((a.p + b.p) / 2);
     return t.width * Math.max(0.3, Math.min(1.8, f));
   }
 
-  // Desenha o traço a partir do ponto i0 (usa o estilo já configurado no ctx)
   function tracarPontos(t, i0) {
     const pts = t.points;
     if (t.pr && !t.eraser) {
@@ -811,9 +760,7 @@
     ctx.stroke();
   }
 
-  // ----- BORRACHA DE TRAÇO (STROKE ERASER) -----
   let snapshotSalvoBorrachaGesto = false;
-  let posicaoBorrachaAtual = null;
 
   function distanciaPontoSegmento(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1;
@@ -822,48 +769,33 @@
     if (lenSq === 0) return Math.hypot(px - x1, py - y1);
     let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
     t = Math.max(0, Math.min(1, t));
-    const projX = x1 + t * dx;
-    const projY = y1 + t * dy;
-    return Math.hypot(px - projX, py - projY);
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
-
-  function somPulsoBorracha() {}
 
   function apagarPorTraco(x, y) {
     if (!tracos.length) return false;
-
     const raioHit = Math.max(16, lineWidth * 2.5);
     const removidos = [];
-
     for (let i = tracos.length - 1; i >= 0; i--) {
       const t = tracos[i];
       if (ocultos.has(t) || t.eraser) continue;
-
       const pts = t.points;
       let colidiu = false;
       const tol = raioHit + (t.width / 2);
-
       for (let j = 1; j < pts.length; j++) {
-        const d = distanciaPontoSegmento(x, y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y);
-        if (d <= tol) {
+        if (distanciaPontoSegmento(x, y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y) <= tol) {
           colidiu = true;
           break;
         }
       }
-
-      if (colidiu) {
-        removidos.push(i);
-      }
+      if (colidiu) removidos.push(i);
     }
-
     if (removidos.length > 0) {
       if (!snapshotSalvoBorrachaGesto) {
         salvarSnapshot();
         snapshotSalvoBorrachaGesto = true;
       }
-      for (const idx of removidos) {
-        tracos.splice(idx, 1);
-      }
+      for (const idx of removidos) tracos.splice(idx, 1);
       redesenharTudo();
       agendarSalvamento();
       return true;
@@ -877,11 +809,9 @@
     const topo = janelaY - 60, base = janelaY + janelaH + 60;
     for (const t of tracos) {
       if (t.points.length < 2 || ocultos.has(t)) continue;
-      // não desenha traços que estão fora da janela do canvas
       let minY = Infinity, maxY = -Infinity;
       for (const p of t.points) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
       if (maxY < topo || minY > base) continue;
-
       ctx.save();
       configurarEstiloCtx(t);
       tracarPontos(t, 0);
@@ -891,29 +821,25 @@
 
   function processarDesenhoPendente() {
     if (!tracoAtual || ultimoPontoDesenhado >= tracoAtual.points.length - 1) return;
-
     ctx.save();
     configurarEstiloCtx(tracoAtual);
     tracarPontos(tracoAtual, ultimoPontoDesenhado);
     ctx.restore();
-
     ultimoPontoDesenhado = tracoAtual.points.length - 1;
   }
 
   /* ==========================================
-   * 3. LISTENERS DE EVENTOS (Mouses e Touch)
+   * 3. LISTENERS DE EVENTOS
    * ========================================== */
   function isUIElement(e) {
     return e.target.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup, button, a, input, select, textarea, [role="button"]') !== null;
   }
 
-  // Toque: ignora só a interface da extensão e campos de formulário. Botões/links/alternativas
-  // da questão podem ser riscados; um toque simples nelas continua sendo um clique normal.
   function isUIToque(e) {
     return e.target.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup, input, select, textarea') !== null;
   }
 
-  let ancoraPend = null;   // escolha da âncora adiada (o traço aparece antes)
+  let ancoraPend = null;
 
   function resolverAncoraPendente() {
     const p = ancoraPend;
@@ -925,13 +851,13 @@
     const pos = posEl(el);
     p.t.a = { p: caminho, t: pos.top, l: pos.left };
     if (tracoAtual === p.t) ancoraElTraco = el;
-    else if (el.isConnected) elTraco.set(p.t, el);   // o traço (curtíssimo) já terminou
+    else if (el.isConnected) elTraco.set(p.t, el);
   }
 
   function iniciarTraco(x, y, apagar, pressao) {
     garantirCanvas();
-    if (!paginaH) paginaH = medirPaginaH();   // usa a medida do ciclo (evita forçar o layout da página a cada toque)
-    if (posicionarJanela(false)) redesenharTudo();   // a janela do canvas precisa cobrir onde se vai riscar
+    if (!paginaH) paginaH = medirPaginaH();
+    if (posicionarJanela(false)) redesenharTudo();
     isDrawing = true;
     ultimoPontoDesenhado = 0;
     const borracha = isBorracha || !!apagar;
@@ -945,7 +871,7 @@
     }
 
     tracoAtual = { color, width: lineWidth, eraser: false, points: [{ x, y, p: pressaoValida(pressao) }] };
-    if (usarPressao) tracoAtual.pr = 1;   // este traço varia a espessura com a pressão
+    if (usarPressao) tracoAtual.pr = 1;
     ancoraElTraco = null;
     ancoraPend = { t: tracoAtual, x, y };
     setTimeout(resolverAncoraPendente, 0);
@@ -961,10 +887,8 @@
       redesenharTudo();
       return;
     }
-
     const ult = tracoAtual.points[tracoAtual.points.length - 1];
-    if (Math.abs(x - ult.x) + Math.abs(y - ult.y) < 1) return;   // ignora pontos praticamente iguais
-    // suaviza a pressão (evita tremida na espessura); sem leitura, repete a anterior
+    if (Math.abs(x - ult.x) + Math.abs(y - ult.y) < 1) return;
     const p = pressaoValida(pressao);
     const ps = p === undefined ? ult.p : (ult.p === undefined ? p : ult.p * 0.6 + p * 0.4);
     tracoAtual.points.push({ x, y, p: ps });
@@ -972,18 +896,15 @@
 
   function finalizarTraco() {
     somParar();
-    posicaoBorrachaAtual = null;
     snapshotSalvoBorrachaGesto = false;
-
     if (!isDrawing) return;
     isDrawing = false;
-
     if (tracoAtual && !tracoAtual.eraser) {
       resolverAncoraPendente();
       if (tracoAtual.points.length > 1) {
-        salvarSnapshot();   // estado de antes deste traço (para o desfazer)
+        salvarSnapshot();
         if (tracoAtual.a && ancoraElTraco && ancoraElTraco.isConnected) {
-          const pos = posEl(ancoraElTraco);   // o layout pode ter mudado durante o traço
+          const pos = posEl(ancoraElTraco);
           tracoAtual.a.t = pos.top; tracoAtual.a.l = pos.left;
           elTraco.set(tracoAtual, ancoraElTraco);
         }
@@ -996,13 +917,11 @@
     agendarSalvamento();
   }
 
-  // A caneta desenha pelos Pointer Events; os eventos de mouse que ela "emula" são ignorados
   function mouseDeCaneta() {
     return penId !== null || (ultimoPonteiro.tipo === 'pen' && Date.now() - ultimoPonteiro.t < 700);
   }
 
   document.addEventListener('mousedown', (e) => {
-    // ignora o "mouse emulado" que o navegador dispara depois de um toque
     if (!isEnabled || isUIElement(e) || Date.now() - ultimoToque < 700 || mouseDeCaneta()) return;
     e.preventDefault();
     iniciarTraco(e.pageX, e.pageY);
@@ -1019,7 +938,6 @@
   document.addEventListener('mouseup', () => { if (penId === null) finalizarTraco(); });
   document.addEventListener('selectstart', (e) => { if (isEnabled) e.preventDefault(); });
 
-  // Defesa extra contra a seleção de texto feita pela caneta (botão lateral + arrastar)
   const penRecente = () => ultimoPonteiro.tipo === 'pen' && Date.now() - ultimoPonteiro.t < 800;
   document.addEventListener('mousedown', (e) => {
     if (isEnabled && penRecente() && !isUIToque(e)) e.preventDefault();
@@ -1037,39 +955,24 @@
     return cfg.lado === 'esquerda' ? x <= larg : x >= w - larg;
   }
 
-  // Tipo do último ponteiro (pen / touch / mouse), vindo dos Pointer Events, que disparam antes do touchstart.
-  // Serve de reserva quando touchType não existe. Se não houver nenhuma informação, trata como dedo.
   let ultimoPonteiro = { tipo: '', t: 0, buttons: 0, apaga: false };
 
-  // Botão lateral da S-Pen (2) ou ponta de borracha (32) pressionados = apagar, como no Samsung Notes
   function canetaApagando(e) {
     if ((e.buttons & 34) !== 0 || e.button === 2 || e.button === 5) return true;
-    // O app Android esconde o botão do navegador (senão ele seleciona texto) e informa por aqui
     try { return !!(window.RabAndroid && window.RabAndroid.botao()); } catch (err) { return false; }
   }
 
   document.addEventListener('pointerdown', (e) => {
     ultimoPonteiro = { tipo: e.pointerType, t: Date.now(), buttons: e.buttons, apaga: e.pointerType === 'pen' && canetaApagando(e) };
-    if (DIAGNOSTICO) {
-      let ponte = '?';
-      try { ponte = window.RabAndroid ? (window.RabAndroid.botao() ? 1 : 0) : 'sem'; } catch (err) { ponte = 'erro'; }
-      diag.down++;
-      diag.ult = e.pointerType + ' buttons=' + e.buttons + ' button=' + e.button + ' ponte=' + ponte +
-        ' pressao=' + (typeof e.pressure === 'number' ? e.pressure.toFixed(2) : '?') + ' -> ' + (ultimoPonteiro.apaga ? 'APAGA' : 'RISCA');
-      atualizarDiag();
-    }
     if (e.pointerType !== 'pen') return;
-    registrarDiagPonteiro(e);
     if (!isEnabled || isDrawing || isUIToque(e)) return;
-    if (cfg.dedoDesenha && naZonaRolagem(e.clientX)) return;   // faixa azul: só rola
+    if (cfg.dedoDesenha && naZonaRolagem(e.clientX)) return;
     penId = e.pointerId;
     penInicio = { t: Date.now(), x: e.clientX, y: e.clientY, apagar: ultimoPonteiro.apaga };
     iniciarTraco(e.pageX, e.pageY, ultimoPonteiro.apaga, e.pressure);
     somComecar(!!(tracoAtual && tracoAtual.eraser), e.pressure, e.pageX, e.pageY);
   }, true);
 
-  // pointerrawupdate chega sem esperar o quadro da tela (menos atraso). O pointermove continua valendo
-  // como reserva: só é ignorado enquanto o raw realmente estiver desenhando.
   let ultimoRaw = 0;
   function moverCaneta(e) {
     ultimoPonteiro.t = Date.now();
@@ -1077,7 +980,7 @@
     const lista = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     if (lista.length) lista.forEach((c) => adicionarPontoTraco(c.pageX, c.pageY, c.pressure));
     else adicionarPontoTraco(e.pageX, e.pageY, e.pressure);
-    processarDesenhoPendente();   // desenha na hora, sem requestAnimationFrame
+    processarDesenhoPendente();
     somMover(e.pageX, e.pageY, e.pressure);
     return true;
   }
@@ -1104,7 +1007,6 @@
   document.addEventListener('pointerup', fimCaneta, true);
   document.addEventListener('pointercancel', fimCaneta, true);
 
-  // Evita o menu de contexto / seleção que o botão lateral da caneta pode disparar
   document.addEventListener('contextmenu', (e) => {
     diag.ctx++; atualizarDiag();
     if (isEnabled && ultimoPonteiro.tipo === 'pen' && Date.now() - ultimoPonteiro.t < 1500 && !isUIToque(e)) e.preventDefault();
@@ -1117,25 +1019,8 @@
   }
 
   function toqueDeveDesenhar(t) {
-    if (cfg.dedoDesenha && naZonaRolagem(t.clientX)) return false; // faixa azul: só rola (dedo e caneta)
+    if (cfg.dedoDesenha && naZonaRolagem(t.clientX)) return false;
     return toqueEhCaneta(t) || cfg.dedoDesenha;
-  }
-
-  // Diagnóstico (aparece ao lado da faixa azul enquanto o popup de configuração está aberto)
-  function registrarDiag(t) {
-    if (!zonaEl) return;
-    zonaEl.dataset.diag = (toqueEhCaneta(t) ? 'CANETA' : 'DEDO') +
-      '\ntouchType: ' + (t.touchType || '?') +
-      '\nponteiro: ' + (ultimoPonteiro.tipo || '?') + ' botões: ' + ultimoPonteiro.buttons +
-      '\nx: ' + Math.round(t.clientX) + ' / ' + (document.documentElement.clientWidth || window.innerWidth) +
-      '\n' + (toqueEhCaneta(t) && ultimoPonteiro.apaga ? 'APAGA' : toqueDeveDesenhar(t) ? 'RISCA' : 'ROLA');
-  }
-
-  function registrarDiagPonteiro(e) {
-    if (!zonaEl) return;
-    zonaEl.dataset.diag = 'CANETA (pointer)\nbotões: ' + e.buttons + ' | button: ' + e.button +
-      '\nx: ' + Math.round(e.clientX) + ' / ' + (document.documentElement.clientWidth || window.innerWidth) +
-      '\n' + (canetaApagando(e) ? 'APAGA' : 'RISCA');
   }
 
   function acharToque(lista) {
@@ -1146,15 +1031,12 @@
   }
 
   document.addEventListener('touchstart', (e) => {
-    if (DIAGNOSTICO && e.touches && e.touches[0]) { diag.touch = (e.touches[0].touchType || '?') + ' x' + e.touches.length; atualizarDiag(); }
     ultimoToque = Date.now();
-    if (e.changedTouches[0]) registrarDiag(e.changedTouches[0]);
     if (!isEnabled || isUIToque(e)) return;
-    if (penId !== null) { e.preventDefault(); return; }   // caneta riscando: ignora palma e dedos extras
+    if (penId !== null) { e.preventDefault(); return; }
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
       if (toqueEhCaneta(t)) {
-        // A caneta desenha pelos Pointer Events; aqui só bloqueamos a rolagem e o clique nativo
         if (!(cfg.dedoDesenha && naZonaRolagem(t.clientX))) e.preventDefault();
         return;
       }
@@ -1163,8 +1045,6 @@
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
       if (toqueDeveDesenhar(t)) {
-        // Bloqueia a rolagem já no primeiro contato (senão a página começa a rolar junto com o traço).
-        // Um toque simples é devolvido à página como clique em fimToque().
         e.preventDefault();
         touchIdDesenho = t.identifier;
         touchInicio = { t: Date.now(), x: t.clientX, y: t.clientY };
@@ -1172,7 +1052,6 @@
         return;
       }
     }
-    // dedo fora de "desenhar": não faz preventDefault, então a página rola normalmente
   }, { passive: false, capture: true });
 
   document.addEventListener('touchmove', (e) => {
@@ -1184,7 +1063,6 @@
     processarDesenhoPendente();
   }, { passive: false, capture: true });
 
-  // Elementos em que um toque simples da caneta vale como clique
   const CLICAVEL_SEL = 'a[href], button, input, select, textarea, label, summary, ' +
     '[role="button"], [role="tab"], [role="link"], [role="checkbox"], [role="radio"], ' +
     '[role="switch"], [role="menuitem"], [role="option"]';
@@ -1194,7 +1072,6 @@
     return el && !el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup') && el.closest(CLICAVEL_SEL) ? el : null;
   }
 
-  // Como o toque inicial é bloqueado, o navegador não gera o clique: simulamos um clique normal
   function clicarEm(cx, cy) {
     const el = elementoClicavel(cx, cy);
     if (!el) return;
@@ -1203,8 +1080,6 @@
     });
   }
 
-  // Maior distância entre o início do traço e qualquer ponto dele.
-  // (Não dá para comparar só início e fim: num "o" o lápis volta ao ponto de partida.)
   function extensaoTraco(pts) {
     const p0 = pts[0];
     let m = 0;
@@ -1212,18 +1087,16 @@
     return m;
   }
 
-  // Fim de um gesto de desenho (dedo ou caneta).
-  // Toque curto e parado em botão/link/alternativa = clique; em qualquer outro lugar vira um pontinho.
   function concluirGesto(cx, cy, inicio, normal) {
     const toque = normal && inicio && tracoAtual &&
       Date.now() - inicio.t < 450 && extensaoTraco(tracoAtual.points) < 8;
     if (toque && !inicio.apagar && elementoClicavel(cx, cy)) {
-      tracoAtual.points = tracoAtual.points.slice(0, 1);   // não deixa risquinho: finalizarTraco descarta
+      tracoAtual.points = tracoAtual.points.slice(0, 1);
       finalizarTraco();
-      redesenharTudo();                                    // apaga o pontinho desenhado ao vivo
+      redesenharTudo();
       clicarEm(cx, cy);
     } else if (toque && tracoAtual.points.length === 1) {
-      const p = tracoAtual.points[0];                      // ponto (pingo do "i", ponto final)
+      const p = tracoAtual.points[0];
       tracoAtual.points.push({ x: p.x + 0.01, y: p.y, p: p.p });
       finalizarTraco();
       redesenharTudo();
@@ -1244,7 +1117,6 @@
   document.addEventListener('touchend', fimToque, true);
   document.addEventListener('touchcancel', fimToque, true);
 
-  /* Faixa visual da área "só rola" */
   let zonaEl = null;
   function criarZona() {
     zonaEl = document.createElement('div');
@@ -1262,16 +1134,9 @@
     zonaEl.style.left  = cfg.lado === 'esquerda' ? '0' : 'auto';
     zonaEl.style.right = cfg.lado === 'direita'  ? '0' : 'auto';
   }
-  function sincronizarCfgUI() {
-    document.querySelectorAll('.rab-seg-dedo').forEach(el => el.classList.toggle('rab-sel', cfg.dedoDesenha));
-    document.querySelectorAll('.rab-seg-lado').forEach(el => el.classList.toggle('rab-sel', el.dataset.lado === cfg.lado));
-    document.querySelectorAll('.rab-zslider').forEach(el => { el.value = cfg.largura; });
-    document.querySelectorAll('.rab-zval').forEach(el => { el.textContent = cfg.largura + '%'; });
-    atualizarZona();
-  }
 
   /* ==========================================
-   * 4. INTERFACE GRÁFICA OTIMIZADA (UI)
+   * 4. INTERFACE GRÁFICA (UI)
    * ========================================== */
   const CORES = [
     { hex: '#e74c3c', nome: 'Vermelho' },
@@ -1280,7 +1145,6 @@
   ];
 
   const SVG_CACHE = {};
-
   function getSVGIcon(name, pathData) {
     if (!SVG_CACHE[name]) {
       const str = `<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${pathData}</svg>`;
@@ -1296,7 +1160,6 @@
 
     const BASE = 'rab-btn';
 
-    // 1. Botão Toggle
     const btnT = document.createElement('button');
     btnT.className = BASE + ' rab-btn-toggle';
     btnT.title = 'Ativar Rabisco (Alt+R)';
@@ -1307,7 +1170,6 @@
     miniDot.style.background = color;
     btnT.appendChild(miniDot);
 
-    // 2. Popup Cores e Espessura
     const popup = document.createElement('div');
     popup.className = 'rab-popup';
 
@@ -1321,7 +1183,7 @@
       dot.addEventListener('click', (e) => {
         e.stopPropagation();
         color = hex;
-        setAtivo(true); setBorracha(false);   // setAtivo/setBorracha sincronizam todos os conjuntos de botões
+        setAtivo(true); setBorracha(false);
         document.querySelectorAll('.rab-popup').forEach(p => p.classList.remove('rab-open'));
       });
       rowCores.appendChild(dot);
@@ -1352,11 +1214,10 @@
       if (popup.classList.contains('rab-open')) { popup.classList.remove('rab-open'); return; }
       setAtivo(!isEnabled);
     });
-    // Popup de cores: clique direito (PC) ou toque longo (celular)
     let lpTimer = null, lpTime = 0;
     const abrirPopup = () => {
       lpTime = Date.now();
-      document.querySelectorAll('.rab-popup').forEach(p => { if(p !== popup) p.classList.remove('rab-open') });
+      document.querySelectorAll('.rab-popup').forEach(p => { if (p !== popup) p.classList.remove('rab-open'); });
       popup.classList.toggle('rab-open');
     };
     btnT.addEventListener('contextmenu', (e) => {
@@ -1371,7 +1232,6 @@
     ['touchend', 'touchmove', 'touchcancel'].forEach(ev =>
       btnT.addEventListener(ev, () => clearTimeout(lpTimer), { passive: true }));
 
-    // 3. Botões Adicionais
     const btnB = document.createElement('button');
     btnB.className = BASE + ' rab-btn-borracha';
     btnB.title = 'Borracha';
@@ -1383,50 +1243,47 @@
       if (novo && !isEnabled) setAtivo(true);
     });
 
-      const btnD = document.createElement('button');
-      btnD.className = BASE + ' rab-btn-desfazer';
-      btnD.title = 'Desfazer (Alt+Z)';
-      btnD.appendChild(getSVGIcon('desfazer', `<path d='M3 7v6h6'/><path d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
-      btnD.addEventListener('click', (e) => { e.stopPropagation(); desfazer(); });
+    const btnS = document.createElement('button');
+    btnS.className = BASE + ' rab-btn-som';
+    btnS.addEventListener('click', (e) => {
+      e.stopPropagation();
+      somLigado = !somLigado;
+      try { localStorage.setItem('rabisco_som_v1', somLigado ? '1' : '0'); } catch (err) {}
+      if (somLigado) {
+        const c = somInit();
+        if (c && c.state !== 'running') { try { c.resume(); } catch (err) {} }
+      } else somParar();
+      aplicarEstado(document);
+    });
 
-      const btnL = document.createElement('button');
-      btnL.className = BASE + ' rab-btn-limpar';
-      btnL.title = 'Apagar tudo';
-      btnL.appendChild(getSVGIcon('lixeira', `<polyline points='3 6 5 6 21 6'/><path d='M19 6l-1 14H6L5 6'/><path d='M10 11v6'/><path d='M14 11v6'/><path d='M9 6V4h6v2'/>`));
-      btnL.addEventListener('click', (e) => {
-        e.stopPropagation();
-        salvarSnapshot();
-        tracos = [];
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        agendarSalvamento();
-      });
+    const btnD = document.createElement('button');
+    btnD.className = BASE + ' rab-btn-desfazer';
+    btnD.title = 'Desfazer (Alt+Z)';
+    btnD.appendChild(getSVGIcon('desfazer', `<path d='M3 7v6h6'/><path d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
+    btnD.addEventListener('click', (e) => { e.stopPropagation(); desfazer(); });
 
-      wrap.appendChild(btnT);
-      const btnS = document.createElement('button');
-      btnS.className = BASE + ' rab-btn-som';
+    const btnL = document.createElement('button');
+    btnL.className = BASE + ' rab-btn-limpar';
+    btnL.title = 'Apagar tudo';
+    btnL.appendChild(getSVGIcon('lixeira', `<polyline points='3 6 5 6 21 6'/><path d='M19 6l-1 14H6L5 6'/><path d='M10 11v6'/><path d='M14 11v6'/><path d='M9 6V4h6v2'/>`));
+    btnL.addEventListener('click', (e) => {
+      e.stopPropagation();
+      salvarSnapshot();
+      tracos = [];
+      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      agendarSalvamento();
+    });
 
-      btnS.addEventListener('click', (e) => {
-        e.stopPropagation();
-        somLigado = !somLigado;
-        try { localStorage.setItem('rabisco_som_v1', somLigado ? '1' : '0'); } catch (err) {}
-        if (somLigado) {
-          const c = somInit();                       // o toque no botão libera o áudio do navegador
-          if (c && c.state !== 'running') { try { c.resume(); } catch (err) {} }
-        } else somParar();
-        aplicarEstado(document);
-      });
+    wrap.appendChild(btnT);
+    wrap.appendChild(btnB);
+    wrap.appendChild(btnS);
+    wrap.appendChild(btnD);
+    wrap.appendChild(btnL);
 
-      wrap.appendChild(btnB);
-      wrap.appendChild(btnS);
-      wrap.appendChild(btnD);
-      wrap.appendChild(btnL);
-
-      aplicarEstado(wrap);   // botão novo já nasce igual aos outros
-      return wrap;
+    aplicarEstado(wrap);
+    return wrap;
   }
 
-  // Aplica o estado atual (ligado, borracha, cor, espessura) a todos os botões dentro de `raiz`.
-  // É chamada ao mudar o estado e quando um conjunto de botões é criado, para os três ficarem iguais.
   function aplicarEstado(raiz) {
     raiz.querySelectorAll('.rab-btn-toggle').forEach(btn => {
       btn.classList.toggle('rab-on', isEnabled);
@@ -1495,7 +1352,7 @@
   function agendarSalvamento() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      try { localStorage.setItem(storageKey(), JSON.stringify(tracos)); } catch(e) {}
+      try { localStorage.setItem(storageKey(), JSON.stringify(tracos)); } catch (e) {}
     }, SAVE_DELAY);
   }
   function carregarTracos() {
@@ -1508,11 +1365,11 @@
       paginaH = medirPaginaH();
       posicionarJanela(true);
       redesenharTudo();
-    } catch(e) { tracos = []; }
+    } catch (e) { tracos = []; }
   }
 
   /* ==========================================
-   * 6. CICLO DE POSICIONAMENTO E INJEÇÃO
+   * 6. CICLO DE POSICIONAMENTO E INJEÇÃO (VerdeQ)
    * ========================================== */
   let ajusteTimer;
   function verificarDeslocamento() {
@@ -1523,7 +1380,6 @@
     document.querySelectorAll('.rab-popup').forEach(p => p.classList.remove('rab-open'));
     atualizarZona();
     if (e.target.closest('button, a, [role="button"], [role="tab"]')) {
-      // abas/comentários carregam aos poucos: confere logo e de novo mais tarde
       clearTimeout(ajusteTimer);
       ajusteTimer = setTimeout(verificarDeslocamento, 300);
       setTimeout(verificarDeslocamento, 1500);
@@ -1537,19 +1393,15 @@
   });
 
   function getQuestaoId() {
-    const card = document.querySelector(CARD_SEL);
-    if (!card) return null;
-    // link "Q4428075" no cabeçalho da questão
-    const a = card.querySelector('a[href*="/questoes-de-concursos/questoes/"]');
-    let m = a && a.textContent.match(/Q(\d{4,})/);
-    if (m) return m[1];
-    m = card.textContent.match(/\bQ(\d{6,8})\b/);
-    return m ? m[1] : null;
+    const mUrl = location.pathname.match(/\/cadernos\/(\d+)\/q\/(\d+)/);
+    if (mUrl) return `vq_${mUrl[1]}_${mUrl[2]}`;
+    const mHash = document.body.innerText.match(/#([A-F0-9]{10,14})\b/);
+    if (mHash) return `vq_${mHash[1]}`;
+    return null;
   }
 
   let questaoIdAtual = null;
 
-  // Detecta troca de questão (SPA: a página não recarrega) e apaga o rabisco da anterior
   function verificarTroca() {
     const novoId = getQuestaoId();
     if (!novoId || novoId === questaoIdAtual) return;
@@ -1564,7 +1416,7 @@
     questaoIdAtual = novoId;
     ancora = encontrarAncora();
     ancoraTopo = getAncoraTop();
-    carregarTracos();   // rabisco salvo da NOVA questão (vazio se APAGAR_SALVO_AO_TROCAR)
+    carregarTracos();
   }
 
   setTimeout(() => { if (somLigado) somInit(); }, 1500);
@@ -1573,34 +1425,19 @@
     setInterval(() => {
       verificarTroca();
       garantirCanvas();
-      if (window.__rabAplicarCss) window.__rabAplicarCss();   // recoloca o <style> se o site o removeu
+      if (window.__rabAplicarCss) window.__rabAplicarCss();
 
-      if (document.querySelector(CARD_SEL)) injetar();   // idempotente: recoloca os botões se o React recriar o card
-
+      injetar();
       atualizarZona();
       if ((tracos.length || isEnabled) && !isDrawing) ajustarERedesenhar();
 
       const floatMenu = document.getElementById('rab-wrapper-float');
       if (floatMenu) {
-        const container = document.querySelector(CARD_SEL);
-        if (container && container.offsetHeight > 0) {
-          floatMenu.classList.add('rab-show');
-          // A "tesoura" (descartar alternativa) fica colada na esquerda do card, então a barra
-          // precisa terminar bem antes dele. Se não houver espaço, usa botões menores.
-          const cardLeft = container.getBoundingClientRect().left;
-          floatMenu.classList.remove('rab-compact');
-          let w = floatMenu.offsetWidth || 54;
-          if (cardLeft - w - FLOAT_FOLGA < 4) {
-            floatMenu.classList.add('rab-compact');
-            w = floatMenu.offsetWidth || 38;
-          }
-          const calcLeft = Math.max(4, cardLeft - w - FLOAT_FOLGA) + 'px';
-          if (calcLeft !== lastFloatLeft) {
-            floatMenu.style.left = calcLeft;
-            lastFloatLeft = calcLeft;
-          }
-        } else {
-          floatMenu.classList.remove('rab-show');
+        floatMenu.classList.add('rab-show');
+        const calcLeft = FLOAT_FOLGA + 'px';
+        if (calcLeft !== lastFloatLeft) {
+          floatMenu.style.left = calcLeft;
+          lastFloatLeft = calcLeft;
         }
       }
     }, 800);
@@ -1609,34 +1446,25 @@
   document.addEventListener('keydown', (e) => {
     if (e.altKey && e.key.toLowerCase() === 'r') setAtivo(!isEnabled);
     if (e.altKey && e.key.toLowerCase() === 'z') desfazer();
-    // setas do site trocam de questão: confere logo depois
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setTimeout(verificarTroca, 300); setTimeout(verificarTroca, 1200); }
   });
 
   function injetar() {
-    const card = document.querySelector(CARD_SEL);
-    if (!card) return;
-
-    // (1) linha de ações: entre "Responder" e "Reportar Erro"
-    const ref = card.querySelector('[data-e2e="question-submit-btn"], [aria-label="Reportar Erro"]');
-    const grupo = ref && ref.closest('div.w-full');
-    const linha = grupo && grupo.parentElement;
-    if (linha && !linha.querySelector(':scope > .rab-wrapper')) {
+    // (1) linha de ações: ao lado do botão "Responder"
+    const botoes = Array.from(document.querySelectorAll('button'));
+    const btnResponder = botoes.find(b => b.textContent.trim() === 'Responder');
+    if (btnResponder && btnResponder.parentElement && !btnResponder.parentElement.querySelector(':scope > .rab-wrapper')) {
       const w = criarBotoes('inline');
-      w.style.order = '2';
-      linha.appendChild(w);
+      w.style.marginLeft = '12px';
+      btnResponder.parentElement.appendChild(w);
     }
 
-    // (2) cabeçalho: ao lado do número/ID da questão e do breadcrumb
-    const link = card.querySelector('a[href*="/questoes-de-concursos/questoes/"]');
-    const topo = link && link.closest('.print-hidden');
-    if (topo && !topo.querySelector(':scope > .rab-wrapper')) {
-      topo.appendChild(criarBotoes('topo'));
-    }
-
-    // (3) menu flutuante lateral
-    if (!document.getElementById('rab-wrapper-float')) {
-      document.body.appendChild(criarBotoes('float'));
+    // (2) menu flutuante lateral (sempre visível)
+    let floatMenu = document.getElementById('rab-wrapper-float');
+    if (!floatMenu) {
+      floatMenu = criarBotoes('float');
+      floatMenu.classList.add('rab-show');
+      document.body.appendChild(floatMenu);
     }
 
     const nova = encontrarAncora();
@@ -1649,34 +1477,32 @@
   history.replaceState = function (...a) { origReplace(...a); setTimeout(verificarTroca, 300); };
   window.addEventListener('popstate', () => { setTimeout(verificarTroca, 300); setTimeout(verificarTroca, 1200); });
 
-    /* Iniciar Aplicação */
-    criarCanvas();
-    criarZona();
-    injetar();
-    verificarTroca();   // define a questão atual e carrega o rabisco dela (se a página já renderizou)
-    setAtivo(true);     // rabisco ligado por padrão
-    iniciarCicloSeguro();
+  /* Iniciar Aplicação */
+  criarCanvas();
+  criarZona();
+  injetar();
+  verificarTroca();
+  setAtivo(true);
+  iniciarCicloSeguro();
 
-    // Reage na hora a mudanças de tamanho da página e ao fim do carregamento de imagens
-    if (window.ResizeObserver) {
-      const ro = new ResizeObserver(() => { if (tracos.length || isEnabled) agendarVerificacao(100); });
-      ro.observe(document.body);
-      ro.observe(document.documentElement);
-    }
-    document.addEventListener('load', (e) => {
-      if ((tracos.length || isEnabled) && e.target && e.target.tagName === 'IMG') agendarVerificacao(100);
-    }, true);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => { if (tracos.length || isEnabled) agendarVerificacao(100); });
+    ro.observe(document.body);
+    ro.observe(document.documentElement);
+  }
+  document.addEventListener('load', (e) => {
+    if ((tracos.length || isEnabled) && e.target && e.target.tagName === 'IMG') agendarVerificacao(100);
+  }, true);
 
-    // Rolagem: só move a janela do canvas quando a tela se aproxima da borda dela
-    let scrollPendente = false;
-    window.addEventListener('scroll', () => {
-      if (scrollPendente || isDrawing) return;
-      scrollPendente = true;
-      requestAnimationFrame(() => {
-        scrollPendente = false;
-        if (posicionarJanela(false)) redesenharTudo();
-      });
-    }, { passive: true });
+  let scrollPendente = false;
+  window.addEventListener('scroll', () => {
+    if (scrollPendente || isDrawing) return;
+    scrollPendente = true;
+    requestAnimationFrame(() => {
+      scrollPendente = false;
+      if (posicionarJanela(false)) redesenharTudo();
+    });
+  }, { passive: true });
 
-    console.log('⚡ Rabiscador QConcursos 9.0');
+  console.log('⚡ Rabiscador VerdeQ 9.0');
 })();
