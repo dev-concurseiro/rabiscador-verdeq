@@ -16,10 +16,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
 
-    private val JS_URL =
-        "https://raw.githubusercontent.com/dev-concurseiro/rabiscador-verdeq/refs/heads/main/content.js"
-    private val CSS_URL =
-        "https://raw.githubusercontent.com/dev-concurseiro/rabiscador-verdeq/refs/heads/main/styles.css"
+   private val JS_URL =
+    "https://cdn.jsdelivr.net/gh/dev-concurseiro/rabiscador-verdeq@main/content.js"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
