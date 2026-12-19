@@ -37,6 +37,7 @@
         z-index:2147483648 !important; min-width:140px !important; font-family:'Segoe UI',sans-serif !important; font-size:12px !important; color:#333 !important;
         white-space:nowrap !important;
       }
+      .rab-wrapper-topo .rab-popup { bottom:auto !important; top:calc(100% + 6px) !important; left:auto !important; right:0 !important; transform:none !important; }
       #rab-wrapper-float .rab-popup { bottom:auto !important; top:0 !important; left:calc(100% + 8px) !important; transform:none !important; }
       .rab-popup.rab-open { display:flex !important; }
       .rab-pop-row { display:flex !important; align-items:center !important; gap:7px !important; }
@@ -1164,7 +1165,9 @@
     popup.className = 'rab-popup';
     popup.style.cssText = tipo === 'float'
       ? 'position:absolute;top:0;left:calc(100% + 8px);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;'
-      : 'position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;';
+      : tipo === 'topo'
+        ? 'position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;'
+        : 'position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;';
 
     const rowCores = document.createElement('div');
     rowCores.className = 'rab-pop-row';
@@ -1415,14 +1418,18 @@
   });
 
   function getQuestaoId() {
+    const comp = document.getElementById('compartilhar');
+    if (comp && comp.dataset && comp.dataset.url) {
+      const m = comp.dataset.url.match(/\/questao\/(\d+)/);
+      if (m) return `vq_q_${m[1]}`;
+    }
+    const rev = document.querySelector('[data-revisar^="questao:"]');
+    if (rev) {
+      const m = rev.getAttribute('data-revisar').match(/questao:(\d+)/);
+      if (m) return `vq_q_${m[1]}`;
+    }
     const mUrl = location.pathname.match(/\/cadernos\/(\d+)\/q\/(\d+)/);
     if (mUrl) return `vq_${mUrl[1]}_${mUrl[2]}`;
-    const mHash = (document.body.innerText || '').match(/#([A-F0-9]{8,14})\b/i);
-    if (mHash) return `vq_${mHash[1].toUpperCase()}`;
-    const main = document.querySelector('main, [role="main"]') || document.body;
-    const texto = (main.innerText || '').replace(/\s+/g, ' ').trim();
-    const mNum = texto.match(/Quest[ãa]o\s+\d+\s+de\s+\d+/i);
-    if (mNum) return `vq_${location.pathname}_${mNum[0]}`;
     return `vq_${location.href}`;
   }
 
@@ -1474,6 +1481,16 @@
   });
 
   function injetar() {
+    // 1. Barra superior da questão — exatamente antes do divisor "|" (.q-ferr-div)
+    const barraTopo = document.querySelector('.q-ferr.icones-questao');
+    const divisor = barraTopo && barraTopo.querySelector(':scope > .q-ferr-div');
+    if (barraTopo && divisor && !barraTopo.querySelector(':scope > .rab-wrapper-topo')) {
+      const wTopo = criarBotoes('topo');
+      wTopo.style.margin = '0 6px 0 6px';
+      barraTopo.insertBefore(wTopo, divisor);
+    }
+
+    // 2. Ao lado do botão "Responder" (mantido)
     const botoes = Array.from(document.querySelectorAll('button'));
     const btnResponder = botoes.find(b => b.textContent.trim() === 'Responder');
     if (btnResponder && btnResponder.parentElement && !btnResponder.parentElement.querySelector(':scope > .rab-wrapper')) {
@@ -1481,6 +1498,7 @@
       btnResponder.parentElement.appendChild(w);
     }
 
+    // 3. Menu flutuante lateral (mantido)
     let floatMenu = document.getElementById('rab-wrapper-float');
     if (!floatMenu) {
       floatMenu = criarBotoes('float');
@@ -1524,5 +1542,5 @@
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.2 (estilos inline + auto-limpeza)');
+  console.log('⚡ Rabiscador VerdeQ 9.3 (barra superior antes do | + estilos inline + auto-limpeza)');
 })();
