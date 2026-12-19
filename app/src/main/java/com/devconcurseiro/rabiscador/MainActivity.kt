@@ -72,7 +72,6 @@ class MainActivity : AppCompatActivity() {
     private fun injetarDoGitHub(view: WebView?) {
         val ts = System.currentTimeMillis()
         thread {
-            val css = baixarTexto("$CSS_URL?t=$ts")
             val js = baixarTexto("$JS_URL?t=$ts")
 
             runOnUiThread {
