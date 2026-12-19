@@ -635,19 +635,44 @@
     return { top: r.top + window.scrollY, left: r.left + window.scrollX, vis: r.width > 0 && r.height > 0 };
   }
 
+ function ehElementoUtil(el) {
+    if (!el || el === document.body || el === document.documentElement) return false;
+    if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return false;
+    const d = getComputedStyle(el).display;
+    if (d === 'none' || d === 'contents' || d.indexOf('inline') === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
   function escolherAncora(x, y) {
+    const vx = x - window.scrollX;
+    const vy = y - window.scrollY;
+    const larguraTela = document.documentElement.clientWidth || window.innerWidth;
+
     let el = null;
-    try { el = document.elementFromPoint(x - window.scrollX, y - window.scrollY); } catch (e) {}
-    while (el && el !== document.body && el !== document.documentElement) {
-      if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return null;
-      const d = getComputedStyle(el).display;
-      if (d !== 'none' && d !== 'contents' && d.indexOf('inline') !== 0) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) return el;
-      }
+    try { el = document.elementFromPoint(vx, vy); } catch (e) {}
+
+    // Sobe até achar um bloco visível válido
+    while (el && !ehElementoUtil(el)) {
+      if (el === document.body || el === document.documentElement) { el = null; break; }
       el = el.parentElement;
     }
-    return null;
+
+    // Se caiu no fundo/margem (largo demais ou igual ao body/main),
+    // tenta ancorar no bloco central na mesma altura (ex.: card da questão ou comentários)
+    const r = el ? el.getBoundingClientRect() : null;
+    const caiuNaMargem = !el || el.tagName === 'MAIN' || (r && r.width > larguraTela * 0.9);
+    if (caiuNaMargem) {
+      let central = null;
+      try { central = document.elementFromPoint(larguraTela * 0.5, vy); } catch (e) {}
+      while (central && !ehElementoUtil(central)) {
+        if (central === document.body || central === document.documentElement) { central = null; break; }
+        central = central.parentElement;
+      }
+      if (central && central.tagName !== 'MAIN') return central;
+    }
+
+    return el;
   }
 
   function resolverEl(t) {
