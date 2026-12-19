@@ -1,48 +1,76 @@
 (function () {
   'use strict';
-  /* css embutido*/
-  (function injetarCssInline() {
-  if (document.getElementById('rab-style-inline')) return;
-  const s = document.createElement('style');
-  s.id = 'rab-style-inline';
-  s.textContent = `
-    .rab-wrapper { display:inline-flex; align-items:center; gap:0; margin:0 0 0 8px; vertical-align:middle; line-height:0; }
-    #rab-wrapper-float {
-      display:none; position:fixed; left:12px; top:50%; transform:translateY(-50%);
-      flex-direction:column; gap:6px; z-index:2147483647;
-      background:rgba(255,255,255,0.95); padding:6px; border-radius:8px;
-      box-shadow:0 4px 15px rgba(0,0,0,0.2); border:1px solid #ccc;
-    }
-    #rab-wrapper-float.rab-show { display:flex !important; }
-    .rab-btn {
-      display:inline-flex !important; align-items:center !important; justify-content:center !important;
-      width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important;
-      border-radius:8px !important; background:#fff !important; border:1px solid #d4d4d8 !important;
-      cursor:pointer !important; padding:0 !important; margin:0 2px !important; position:relative !important;
-      color:#52525b !important;
-    }
-    .rab-btn-toggle.rab-on { color:#fff !important; }
-    .rab-btn-toggle.rab-on svg { stroke:#fff !important; }
-    .rab-btn-borracha.rab-on { background:#d68910 !important; border-color:#b7770d !important; color:#fff !important; }
-    .rab-btn-borracha.rab-on svg { stroke:#fff !important; }
-    .rab-btn-som.rab-mudo { color:#c0392b !important; }
-    .rab-popup {
-      position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
-      background:#fff; border:1px solid #ccc; border-radius:8px; padding:10px;
-      box-shadow:0 4px 18px rgba(0,0,0,.2); display:none; flex-direction:column; gap:8px;
-      z-index:2147483648; min-width:140px; font-family:sans-serif; font-size:12px; color:#333;
-    }
-    #rab-wrapper-float .rab-popup { bottom:auto; top:0; left:calc(100% + 8px); transform:none; }
-    .rab-popup.rab-open { display:flex !important; }
-    .rab-pop-row { display:flex; align-items:center; gap:7px; }
-    .rab-dot { width:20px; height:20px; border-radius:50%; cursor:pointer; border:3px solid transparent; flex-shrink:0; }
-    .rab-dot.rab-sel { border-color:#222; }
-    .rab-slider { width:90px; }
-    .rab-mini-dot { width:7px; height:7px; border-radius:50%; position:absolute; bottom:3px; right:3px; border:1px solid rgba(0,0,0,.25); pointer-events:none; }
-    #rabisco-canvas { position:absolute; top:0; left:0; z-index:2147483640; pointer-events:none !important; }
-  `;
-  (document.head || document.documentElement).appendChild(s);
-})();
+
+  /* ==========================================
+   * 0. CSS EMBUTIDO (sempre reaplicado se o site remover)
+   * ========================================== */
+  function garantirCss() {
+    if (document.getElementById('rab-style-inline')) return;
+    const s = document.createElement('style');
+    s.id = 'rab-style-inline';
+    s.textContent = `
+      .rab-wrapper { display:inline-flex; align-items:center; gap:0; margin:0 0 0 8px; vertical-align:middle; line-height:0; }
+      #rab-wrapper-float {
+        display:none; position:fixed; left:12px; top:50%; transform:translateY(-50%);
+        flex-direction:column; gap:6px; z-index:2147483647;
+        background:rgba(255,255,255,0.95); padding:6px; border-radius:8px;
+        box-shadow:0 4px 15px rgba(0,0,0,0.2); border:1px solid #ccc;
+      }
+      #rab-wrapper-float.rab-show { display:flex !important; }
+      .rab-btn {
+        display:inline-flex !important; align-items:center !important; justify-content:center !important;
+        width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important;
+        border-radius:8px !important; background:#fff !important; border:1px solid #d4d4d8 !important;
+        cursor:pointer !important; padding:0 !important; margin:0 2px !important; position:relative !important;
+        color:#52525b !important; box-sizing:border-box !important;
+      }
+      .rab-btn:hover { background:#f4f4f5 !important; color:#18181b !important; }
+      .rab-btn svg { width:20px; height:20px; }
+      .rab-btn-toggle.rab-on { color:#fff !important; }
+      .rab-btn-toggle.rab-on svg { stroke:#fff !important; }
+      .rab-btn-borracha.rab-on { background:#d68910 !important; border-color:#b7770d !important; color:#fff !important; }
+      .rab-btn-borracha.rab-on svg { stroke:#fff !important; }
+      .rab-btn-som.rab-mudo { color:#c0392b !important; }
+      .rab-popup {
+        position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
+        background:#fff; border:1px solid #ccc; border-radius:8px; padding:10px;
+        box-shadow:0 4px 18px rgba(0,0,0,.2); display:none; flex-direction:column; gap:8px;
+        z-index:2147483648; min-width:140px; font-family:'Segoe UI',sans-serif; font-size:12px; color:#333;
+        white-space:nowrap;
+      }
+      #rab-wrapper-float .rab-popup { bottom:auto; top:0; left:calc(100% + 8px); transform:none; }
+      .rab-popup.rab-open { display:flex !important; }
+      .rab-pop-row { display:flex; align-items:center; gap:7px; }
+      .rab-dot { width:20px; height:20px; border-radius:50%; cursor:pointer; border:3px solid transparent; flex-shrink:0; }
+      .rab-dot.rab-sel { border-color:#222; }
+      .rab-slider { width:90px; }
+      .rab-mini-dot {
+        width:7px; height:7px; border-radius:50%; position:absolute; bottom:3px; right:3px;
+        border:1px solid rgba(0,0,0,.25); pointer-events:none;
+      }
+      #rabisco-canvas { position:absolute; top:0; left:0; z-index:2147483640; pointer-events:none !important; }
+      body.rab-modo-desenho, body.rab-modo-desenho * {
+        cursor:crosshair !important; user-select:none !important; -webkit-user-select:none !important;
+      }
+      body.rab-modo-borracha, body.rab-modo-borracha * {
+        cursor:cell !important; user-select:none !important; -webkit-user-select:none !important;
+      }
+      body.rab-modo-desenho .rab-btn, body.rab-modo-borracha .rab-btn,
+      body.rab-modo-desenho a, body.rab-modo-borracha a,
+      body.rab-modo-desenho button, body.rab-modo-borracha button,
+      body.rab-modo-desenho input, body.rab-modo-borracha input {
+        cursor:pointer !important; user-select:auto !important; -webkit-user-select:auto !important;
+      }
+      #rab-zona-rolagem {
+        display:none; position:fixed; top:0; bottom:0; z-index:2147483641; pointer-events:none;
+        box-sizing:border-box; background:rgba(41,128,185,0.15);
+        border-left:2px dashed rgba(41,128,185,0.7); border-right:2px dashed rgba(41,128,185,0.7);
+      }
+    `;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  window.__rabAplicarCss = garantirCss;
+  garantirCss();
 
   /* ==========================================
    * 1. ESTADO GLOBAL E VARIÁVEIS
@@ -55,7 +83,6 @@
   let isDrawing  = false;
   let isEnabled  = false;
   let isBorracha = false;
-  // Pressão da caneta: traço mais fino/grosso conforme o aperto (padrão: ligada)
   const usarPressao = true;
 
   /* ==========================================
@@ -189,9 +216,7 @@
         if (id === 'borracha' && som.gBor) {
           if (som.hpBor) som.hpBor.frequency.value = 250;
           if (som.lpBor) som.lpBor.frequency.value = 4200;
-          if (som.ativo && som.apagar) {
-            somIniciarFonteBor();
-          }
+          if (som.ativo && som.apagar) somIniciarFonteBor();
         }
       }
     });
@@ -273,29 +298,6 @@
     } catch (e) {}
   }
 
-  function somTrocarPerfil(id) {
-    if (!SOM_ESTILOS.includes(id)) return Promise.resolve();
-    somPerfil = id;
-    try { localStorage.setItem('rabisco_som_perfil_v1', id); } catch (e) {}
-    if (!som.ctx) return Promise.resolve();
-    return somCarregarBanco(id);
-  }
-
-  function somPrever() {
-    if (!somLigado) return;
-    const ctx = somInit();
-    if (!ctx) return;
-    if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
-    const t = ctx.currentTime;
-    somIniciarFontePen();
-    som.gPen.gain.setTargetAtTime(1, t, 0.01);
-    som.gBor.gain.setTargetAtTime(0, t, 0.01);
-    const vol = som.sintetico ? SOM_PERFIS[somPerfil].vol : SOM_VOL_GRAVACAO;
-    som.ganho.gain.setTargetAtTime(SOM_VOLUME * 0.45 * vol, t, 0.02);
-    som.ganho.gain.setTargetAtTime(0, t + 1.0, 0.05);
-    som.fontePen && som.fontePen.f.stop(t + 1.25);
-  }
-
   function somComecar(apagar, pressao, x, y) {
     if (!somLigado) return;
     const ctx = somInit();
@@ -309,9 +311,7 @@
     somPararFontePen();
     somPararFonteBor();
     somSilenciarAgora(0.005);
-    if (!apagar) {
-      somIniciarFontePen();
-    }
+    if (!apagar) somIniciarFontePen();
     som.gPen.gain.setTargetAtTime(apagar ? 0 : 1, t, 0.01);
     som.gBor.gain.setTargetAtTime(0, t, 0.01);
   }
@@ -383,9 +383,7 @@
     const movPx = Math.hypot(x - som.x, y - som.y);
     if (movPx < 0.75) {
       if (agora - som.tEvt > 35 && som.alvoAnt > 0) {
-        som.vel = 0;
-        som.boost = 0;
-        somSilenciarAgora(0.012);
+        som.vel = 0; som.boost = 0; somSilenciarAgora(0.012);
       }
       return;
     }
@@ -417,9 +415,7 @@
     som.vel = v;
 
     if (v < SOM_VEL_MIN || len < 0.9) {
-      som.boost = 0;
-      som.vAnt = v;
-      som.tAnt = agora;
+      som.boost = 0; som.vAnt = v; som.tAnt = agora;
       if (som.alvoAnt > 0) somSilenciarAgora(0.012);
       return;
     }
@@ -443,7 +439,7 @@
       som.ganho.gain.cancelScheduledValues(t);
       som.ganho.gain.setTargetAtTime(Math.min(alvoB, 0.75), t, 0.02);
       som.alvoAnt = alvoB;
-      som.fonteBor.playbackRate.setTargetAtTime(temGravacaoBor ? (SOM_TOM - 0.02 + nv * 0.10) : (0.85 + nv * 0.30), t, 0.12);
+      if (som.fonteBor) som.fonteBor.playbackRate.setTargetAtTime(temGravacaoBor ? (SOM_TOM - 0.02 + nv * 0.10) : (0.85 + nv * 0.30), t, 0.12);
       return;
     }
 
@@ -492,9 +488,7 @@
     if (!som.ctx) return;
     if (som.ativo && performance.now() - som.tEvt > 35) {
       if (som.alvoAnt > 0 || som.vel > 0) {
-        som.vel = 0;
-        som.boost = 0;
-        somSilenciarAgora(0.010);
+        som.vel = 0; som.boost = 0; somSilenciarAgora(0.010);
       }
     }
     if (!som.ativo) {
@@ -540,53 +534,10 @@
   const ANCORA_SELECTORS = ['main', '[role="main"]', 'article', 'body'];
   const APAGAR_SALVO_AO_TROCAR = true;
   const FLOAT_FOLGA = 12;
-  const DIAGNOSTICO = false;
   const BAIXA_LATENCIA = false;
 
-  const diag = { down: 0, move: 0, raw: 0, up: 0, cancel: 0, sel: 0, ctx: 0, touch: '-', ult: '-' };
-  let diagTimer = null;
-  function atualizarDiag() {
-    if (!DIAGNOSTICO || diagTimer) return;
-    diagTimer = setTimeout(() => {
-      diagTimer = null;
-      try {
-        let box = document.getElementById('rab-diag');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'rab-diag';
-          box.style.cssText = 'position:fixed;left:8px;bottom:60px;z-index:2147483647;pointer-events:none;background:rgba(255,255,255,.92);' +
-            'border:1px solid #888;border-radius:6px;padding:4px 6px;font:11px/1.35 monospace;color:#111;white-space:pre';
-          (document.body || document.documentElement).appendChild(box);
-        }
-        box.textContent = 'ULT: ' + diag.ult + '\ntouch: ' + diag.touch +
-          '\ndown=' + diag.down + ' move=' + diag.move + ' raw=' + diag.raw + ' up=' + diag.up + ' CANCEL=' + diag.cancel +
-          '\nselecao=' + diag.sel + ' menu=' + diag.ctx + ' ligado=' + isEnabled;
-      } catch (e) {}
-    }, 120);
-  }
-
-  function mostrarErro(msg) {
-    try {
-      let box = document.getElementById('rab-erro');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'rab-erro';
-        box.style.cssText = 'position:fixed;left:8px;bottom:8px;max-width:70vw;z-index:2147483647;background:#fff;' +
-          'border:2px solid #c0392b;border-radius:6px;padding:6px 8px;font:12px/1.4 monospace;color:#222;white-space:pre-wrap';
-        box.addEventListener('click', () => box.remove());
-        (document.body || document.documentElement).appendChild(box);
-      }
-      box.textContent = ('Rabiscador: ' + msg + '\n' + (box.textContent.replace(/^Rabiscador: /, '') || '')).slice(0, 400);
-    } catch (e) {}
-  }
-  window.addEventListener('error', (ev) => {
-    if (ev && ev.message && /rab|tra[cç]o|canvas|ctx/i.test(ev.message + (ev.filename || ''))) mostrarErro(ev.message + ' (linha ' + ev.lineno + ')');
-  });
-
   function chave(id) { return 'rabisco_vq_v1_' + id; }
-  function storageKey() {
-    return chave(questaoIdAtual || getQuestaoId() || 'sem-id');
-  }
+  function storageKey() { return chave(questaoIdAtual || getQuestaoId() || 'sem-id'); }
 
   /* ==========================================
    * 2. MOTOR DO CANVAS E REDESENHO
@@ -651,7 +602,6 @@
     if (document.getElementById('rabisco-canvas')) return;
     canvas = document.createElement('canvas');
     canvas.id = 'rabisco-canvas';
-    // Estilo inline garante que o canvas fique sempre por cima de tudo, mesmo antes do CSS carregar
     canvas.style.cssText = 'position:absolute;top:0;left:0;z-index:2147483640;pointer-events:none;';
     document.body.appendChild(canvas);
     ctx = canvas.getContext('2d', BAIXA_LATENCIA ? { alpha: true, desynchronized: true } : { alpha: true });
@@ -669,9 +619,6 @@
     }
   }
 
-  /* ==========================================
-   * 2b. ÂNCORAS
-   * ========================================== */
   function caminhoDe(el) {
     const partes = [];
     while (el && el !== document.body) {
@@ -739,7 +686,6 @@
   function ajustarERedesenhar() {
     if (!canvas || !ctx || isDrawing) return;
     let mudou = false;
-
     const novoTop = getAncoraTop();
     const delta   = novoTop - ancoraTopo;
     if (Math.abs(delta) > 1) {
@@ -750,12 +696,9 @@
       }
       ancoraTopo = novoTop;
     }
-
     if (alinharTracos()) mudou = true;
-
     paginaH = medirPaginaH();
     const reposicionou = posicionarJanela(false);
-
     if (mudou || reposicionou) redesenharTudo();
     if (mudou) agendarSalvamento();
   }
@@ -806,8 +749,7 @@
   let snapshotSalvoBorrachaGesto = false;
 
   function distanciaPontoSegmento(px, py, x1, y1, x2, y2) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
+    const dx = x2 - x1, dy = y2 - y1;
     const lenSq = dx * dx + dy * dy;
     if (lenSq === 0) return Math.hypot(px - x1, py - y1);
     let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
@@ -827,17 +769,13 @@
       const tol = raioHit + (t.width / 2);
       for (let j = 1; j < pts.length; j++) {
         if (distanciaPontoSegmento(x, y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y) <= tol) {
-          colidiu = true;
-          break;
+          colidiu = true; break;
         }
       }
       if (colidiu) removidos.push(i);
     }
     if (removidos.length > 0) {
-      if (!snapshotSalvoBorrachaGesto) {
-        salvarSnapshot();
-        snapshotSalvoBorrachaGesto = true;
-      }
+      if (!snapshotSalvoBorrachaGesto) { salvarSnapshot(); snapshotSalvoBorrachaGesto = true; }
       for (const idx of removidos) tracos.splice(idx, 1);
       redesenharTudo();
       agendarSalvamento();
@@ -883,7 +821,6 @@
   }
 
   let ancoraPend = null;
-
   function resolverAncoraPendente() {
     const p = ancoraPend;
     if (!p) return;
@@ -896,6 +833,8 @@
     if (tracoAtual === p.t) ancoraElTraco = el;
     else if (el.isConnected) elTraco.set(p.t, el);
   }
+
+  function pressaoValida(p) { return (typeof p === 'number' && p > 0 && p <= 1) ? p : undefined; }
 
   function iniciarTraco(x, y, apagar, pressao) {
     garantirCanvas();
@@ -919,8 +858,6 @@
     ancoraPend = { t: tracoAtual, x, y };
     setTimeout(resolverAncoraPendente, 0);
   }
-
-  function pressaoValida(p) { return (typeof p === 'number' && p > 0 && p <= 1) ? p : undefined; }
 
   function adicionarPontoTraco(x, y, pressao) {
     if (!isDrawing || !isEnabled) return;
@@ -989,7 +926,7 @@
   document.addEventListener('selectionchange', () => {
     if (isEnabled && (penId !== null || penRecente())) {
       const sel = window.getSelection && window.getSelection();
-      if (sel && sel.rangeCount) { sel.removeAllRanges(); diag.sel++; atualizarDiag(); }
+      if (sel && sel.rangeCount) sel.removeAllRanges();
     }
   });
 
@@ -1029,18 +966,16 @@
   }
   document.addEventListener('pointerrawupdate', (e) => {
     if (e.pointerType !== 'pen') return;
-    if (moverCaneta(e)) { ultimoRaw = Date.now(); diag.raw++; atualizarDiag(); }
+    if (moverCaneta(e)) ultimoRaw = Date.now();
   }, true);
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'pen') return;
     if (Date.now() - ultimoRaw < 80) { ultimoPonteiro.t = Date.now(); return; }
-    if (moverCaneta(e)) { diag.move++; atualizarDiag(); }
+    moverCaneta(e);
   }, true);
 
   function fimCaneta(e) {
     if (e.pointerType !== 'pen') return;
-    if (e.type === 'pointercancel') diag.cancel++; else diag.up++;
-    atualizarDiag();
     ultimoPonteiro.t = Date.now();
     if (penId === null || e.pointerId !== penId) return;
     penId = null;
@@ -1051,7 +986,6 @@
   document.addEventListener('pointercancel', fimCaneta, true);
 
   document.addEventListener('contextmenu', (e) => {
-    diag.ctx++; atualizarDiag();
     if (isEnabled && ultimoPonteiro.tipo === 'pen' && Date.now() - ultimoPonteiro.t < 1500 && !isUIToque(e)) e.preventDefault();
   }, true);
 
@@ -1170,8 +1104,6 @@
     if (!zonaEl || !zonaEl.isConnected) criarZona();
     const mostrar = !!document.querySelector('.rab-popup-cfg.rab-open') || (isEnabled && cfg.dedoDesenha);
     zonaEl.style.display = mostrar ? 'block' : 'none';
-    zonaEl.classList.toggle('rab-zona-diag', !!document.querySelector('.rab-popup-cfg.rab-open'));
-    zonaEl.dataset.lado = cfg.lado;
     if (!mostrar) return;
     zonaEl.style.width = cfg.largura + 'vw';
     zonaEl.style.left  = cfg.lado === 'esquerda' ? '0' : 'auto';
@@ -1415,9 +1347,7 @@
    * 6. CICLO DE POSICIONAMENTO E INJEÇÃO (VerdeQ)
    * ========================================== */
   let ajusteTimer;
-  function verificarDeslocamento() {
-    ajustarERedesenhar();
-  }
+  function verificarDeslocamento() { ajustarERedesenhar(); }
 
   document.addEventListener('click', (e) => {
     document.querySelectorAll('.rab-popup').forEach(p => p.classList.remove('rab-open'));
@@ -1438,9 +1368,13 @@
   function getQuestaoId() {
     const mUrl = location.pathname.match(/\/cadernos\/(\d+)\/q\/(\d+)/);
     if (mUrl) return `vq_${mUrl[1]}_${mUrl[2]}`;
-    const mHash = document.body.innerText.match(/#([A-F0-9]{10,14})\b/);
-    if (mHash) return `vq_${mHash[1]}`;
-    return null;
+    const mHash = (document.body.innerText || '').match(/#([A-F0-9]{8,14})\b/i);
+    if (mHash) return `vq_${mHash[1].toUpperCase()}`;
+    const main = document.querySelector('main, [role="main"]') || document.body;
+    const texto = (main.innerText || '').replace(/\s+/g, ' ').trim();
+    const mNum = texto.match(/Quest[ãa]o\s+\d+\s+de\s+\d+/i);
+    if (mNum) return `vq_${location.pathname}_${mNum[0]}`;
+    return `vq_${location.href}`;
   }
 
   let questaoIdAtual = null;
@@ -1466,10 +1400,9 @@
 
   function iniciarCicloSeguro() {
     setInterval(() => {
+      garantirCss();
       verificarTroca();
       garantirCanvas();
-      if (window.__rabAplicarCss) window.__rabAplicarCss();
-
       injetar();
       atualizarZona();
       if ((tracos.length || isEnabled) && !isDrawing) ajustarERedesenhar();
@@ -1483,7 +1416,7 @@
           lastFloatLeft = calcLeft;
         }
       }
-    }, 800);
+    }, 300);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -1493,7 +1426,6 @@
   });
 
   function injetar() {
-    // (1) linha de ações: ao lado do botão "Responder"
     const botoes = Array.from(document.querySelectorAll('button'));
     const btnResponder = botoes.find(b => b.textContent.trim() === 'Responder');
     if (btnResponder && btnResponder.parentElement && !btnResponder.parentElement.querySelector(':scope > .rab-wrapper')) {
@@ -1502,7 +1434,6 @@
       btnResponder.parentElement.appendChild(w);
     }
 
-    // (2) menu flutuante lateral (sempre visível)
     let floatMenu = document.getElementById('rab-wrapper-float');
     if (!floatMenu) {
       floatMenu = criarBotoes('float');
@@ -1547,5 +1478,5 @@
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.0');
+  console.log('⚡ Rabiscador VerdeQ 9.1 (CSS embutido + auto-limpeza)');
 })();
