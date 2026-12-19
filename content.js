@@ -1480,6 +1480,16 @@
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setTimeout(verificarTroca, 300); setTimeout(verificarTroca, 1200); }
   });
 
+  function questaoEhMuitoGrande(barraTopo, btnResponder) {
+    if (!btnResponder) return false;
+    const vh = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0) || 800;
+    const rResp = btnResponder.getBoundingClientRect();
+    const respAbsY = rResp.top + window.scrollY;
+    const topoAbsY = barraTopo ? (barraTopo.getBoundingClientRect().top + window.scrollY) : 0;
+    // Aparece quando a distância entre a barra do topo e o botão "Responder" ultrapassa 1 tela inteira
+    return (respAbsY - topoAbsY) > vh * 1.05;
+  }
+
   function injetar() {
     // 1. Barra superior da questão — exatamente antes do divisor "|" (.q-ferr-div)
     const barraTopo = document.querySelector('.q-ferr.icones-questao');
@@ -1490,20 +1500,25 @@
       barraTopo.insertBefore(wTopo, divisor);
     }
 
-    // 2. Ao lado do botão "Responder" (mantido)
+    // 2. Barra de baixo (ao lado do botão "Responder") — só aparece se a questão for muito grande
     const botoes = Array.from(document.querySelectorAll('button'));
     const btnResponder = botoes.find(b => b.textContent.trim() === 'Responder');
-    if (btnResponder && btnResponder.parentElement && !btnResponder.parentElement.querySelector(':scope > .rab-wrapper')) {
-      const w = criarBotoes('inline');
-      btnResponder.parentElement.appendChild(w);
+    const containerResp = btnResponder && btnResponder.parentElement;
+    const barraBaixoExistente = containerResp && containerResp.querySelector(':scope > .rab-wrapper:not(.rab-wrapper-topo)');
+    if (containerResp && questaoEhMuitoGrande(barraTopo, btnResponder)) {
+      if (!barraBaixoExistente) {
+        const w = criarBotoes('inline');
+        containerResp.appendChild(w);
+      } else {
+        barraBaixoExistente.style.display = 'inline-flex';
+      }
+    } else if (barraBaixoExistente) {
+      barraBaixoExistente.remove();
     }
 
-    // 3. Menu flutuante lateral (mantido)
-    let floatMenu = document.getElementById('rab-wrapper-float');
-    if (!floatMenu) {
-      floatMenu = criarBotoes('float');
-      document.body.appendChild(floatMenu);
-    }
+    // 3. Barra lateral flutuante removida
+    const floatMenu = document.getElementById('rab-wrapper-float');
+    if (floatMenu) floatMenu.remove();
 
     const nova = encontrarAncora();
     if (nova !== ancora) { ancora = nova; ancoraTopo = getAncoraTop(); }
@@ -1542,5 +1557,5 @@
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.3 (barra superior antes do | + estilos inline + auto-limpeza)');
+  console.log('⚡ Rabiscador VerdeQ 9.4 (sem barra lateral + barra inferior só em questão grande)');
 })();
