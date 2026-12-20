@@ -12,7 +12,8 @@
       .rab-wrapper { display:inline-flex !important; align-items:center !important; gap:0 !important; margin:0 0 0 8px !important; vertical-align:middle !important; line-height:0 !important; }
       #rab-wrapper-float {
         display:flex !important; position:fixed !important; left:12px !important; top:50% !important; transform:translateY(-50%) !important;
-        flex-direction:column !important; gap:6px !important; z-index:2147483647 !important;
+        flex-direction:column !important; gap:6px !important; 
+z-index:2147483647 !important;
         background:rgba(255,255,255,0.95) !important; padding:6px !important; border-radius:8px !important;
         box-shadow:0 4px 15px rgba(0,0,0,0.2) !important; border:1px solid #ccc !important;
       }
@@ -24,7 +25,8 @@
         color:#52525b !important; box-sizing:border-box !important;
       }
       .rab-btn:hover { background:#f4f4f5 !important; color:#18181b !important; }
-      .rab-btn svg { width:20px !important; height:20px !important; }
+      .rab-btn svg { width:20px !important; height:20px !important; 
+}
       .rab-btn-toggle.rab-on { color:#fff !important; }
       .rab-btn-toggle.rab-on svg { stroke:#fff !important; }
       .rab-btn-borracha.rab-on { background:#d68910 !important; border-color:#b7770d !important; color:#fff !important; }
@@ -35,7 +37,8 @@
         background:#fff !important; border:1px solid #ccc !important; border-radius:8px !important; padding:10px !important;
         box-shadow:0 4px 18px rgba(0,0,0,.2) !important; display:none; flex-direction:column !important; gap:8px !important;
         z-index:2147483648 !important; min-width:140px !important; font-family:'Segoe UI',sans-serif !important; font-size:12px !important; color:#333 !important;
-        white-space:nowrap !important;
+        white-space:nowrap 
+!important;
       }
       .rab-wrapper-topo .rab-popup { bottom:auto !important; top:calc(100% + 6px) !important; left:auto !important; right:0 !important; transform:none !important; }
       #rab-wrapper-float .rab-popup { bottom:auto !important; top:0 !important; left:calc(100% + 8px) !important; transform:none !important; }
@@ -45,7 +48,8 @@
       .rab-dot.rab-sel { border-color:#222 !important; }
       .rab-slider { width:90px !important; }
       .rab-mini-dot {
-        width:7px !important; height:7px !important; border-radius:50% !important; position:absolute !important; bottom:3px !important; right:3px !important;
+        width:7px !important; height:7px !important; border-radius:50% !important; position:absolute !important; bottom:3px 
+!important; right:3px !important;
         border:1px solid rgba(0,0,0,.25) !important; pointer-events:none !important;
       }
       #rabisco-canvas { position:absolute !important; top:0 !important; left:0 !important; z-index:2147483640 !important; pointer-events:none !important; }
@@ -57,7 +61,8 @@
       }
       body.rab-modo-desenho .rab-btn, body.rab-modo-borracha .rab-btn,
       body.rab-modo-desenho a, body.rab-modo-borracha a,
-      body.rab-modo-desenho button, body.rab-modo-borracha button,
+      body.rab-modo-desenho button, body.rab-modo-borracha 
+button,
       body.rab-modo-desenho input, body.rab-modo-borracha input {
         cursor:pointer !important; user-select:auto !important; -webkit-user-select:auto !important;
       }
@@ -69,7 +74,8 @@
     `;
     (document.head || document.documentElement).appendChild(s);
   }
-  window.__rabAplicarCss = garantirCss;
+  window.__rabAplicarCss = 
+garantirCss;
   garantirCss();
 
   /* ==========================================
@@ -87,7 +93,8 @@
 
   /* ==========================================
    * SOM DO RISCO (gravações reais da S Pen via Web Audio, com fallback sintético)
-   * ========================================== */
+   * ========================================== 
+*/
   let somLigado = true;
   try { somLigado = localStorage.getItem('rabisco_som_v1') !== '0'; } catch (e) {}
 
@@ -103,7 +110,8 @@
   const SOM_TIMBRES = {
     suave: { hp: 300, lpMin: 1600, lpMax: 3200, rug: 95,  prof: 0.70, vol: 1.2 },
     macio: { hp: 240, lpMin: 1200, lpMax: 2400, rug: 70,  prof: 0.75, vol: 1.4 }
-  };
+  
+};
   const SOM_TIMBRE = 'suave';
   const SOM_PERFIS = {
     stylus:   Object.assign({ nome: 'Stylus' }, SOM_TIMBRES[SOM_TIMBRE]),
@@ -116,7 +124,8 @@
 
   const som = { ctx: null, ganho: null, gPen: null, gBor: null, fontePen: null, fonteBor: null,
                 hpPen: null, lpPen: null, hpBor: null, lpBor: null, tex: {}, banco: {}, carregando: {}, sintetico: true,
-                ativo: false, apagar: false, vel: 0, dist: 0, t: 0, tEvt: 0, x: 0, y: 0, dxAnt: 0, dyAnt: 0,
+                ativo: false, apagar: false, vel: 0, dist: 0, t: 0, tEvt: 0, x: 0, y: 0, dxAnt: 0, dyAnt: 
+0,
                 hist: [], ax: 0, ay: 0, sx: 0, sy: 0, sLen: 0, dipT: 0, dipMin: 1, dipAg: 0, fase: 0, m: 0, tM: 0, vAnt: 0, tAnt: 0, boost: 0, alvoAnt: 0, tAtualiza: 0 };
 
   function somTextura(ctx, nomePerfil) {
@@ -130,7 +139,8 @@
       let r = 0, q = 0;
       for (let i = 0; i < m; i++) {
         r = aRug * r + (1 - aRug) * (Math.random() * 2 - 1);
-        q = aDrift * q + (1 - aDrift) * (Math.random() * 2 - 1);
+        q = aDrift * q + (1 - aDrift) * (Math.random() * 2 - 
+1);
         env[i] = r; dr[i] = q;
       }
       let sr2 = 0, sq2 = 0;
@@ -148,7 +158,8 @@
           d[i] = x[i] * Math.sqrt(t) + x[n + i] * Math.sqrt(1 - t);
         } else d[i] = x[i];
       }
-      let e = 0;
+      let e = 
+0;
       for (let i = 0; i < n; i++) e += d[i] * d[i];
       const f = 0.25 / (Math.sqrt(e / n) || 1);
       for (let i = 0; i < n; i++) d[i] = Math.tanh(d[i] * f);
@@ -167,7 +178,8 @@
     const sr = b.sampleRate, trim = 1200, xf = Math.floor(sr * 0.1);
     const N = b.length - 2 * trim, L = N - xf;
     if (L < sr * 0.5) return b;
-    const out = ctx.createBuffer(b.numberOfChannels, L, sr);
+    const out = ctx.createBuffer(b.numberOfChannels, L, 
+sr);
     for (let c = 0; c < b.numberOfChannels; c++) {
       const x = b.getChannelData(c).subarray(trim, trim + N);
       const d = out.getChannelData(c);
@@ -185,7 +197,8 @@
     for (let c = 0; c < b.numberOfChannels; c++) {
       const d = b.getChannelData(c);
       for (let i = 0; i < d.length; i++) q += d[i] * d[i];
-      n += d.length;
+      n += 
+d.length;
     }
     const rms = Math.sqrt(q / (n || 1)) || 1e-6;
     const g = Math.min(SOM_RMS_ALVO / rms, 400);
@@ -203,7 +216,8 @@
     if (som.carregando[id]) return som.carregando[id];
     const lista = [];
     const tarefas = arquivos.map((arquivo) =>
-      fetch('/__rab/som/' + arquivo)
+      fetch('/__rab/som/' + 
+arquivo)
         .then((r) => { if (!r.ok) throw new Error('som ' + r.status); return r.arrayBuffer(); })
         .then((ab) => new Promise((ok, err) => ctx.decodeAudioData(ab, ok, err)))
         .then((b) => { lista.push(somLoop(ctx, somNormalizar(b))); })
@@ -220,7 +234,8 @@
         }
       }
     });
-    return som.carregando[id];
+    return 
+som.carregando[id];
   }
 
   function somIniciarFonteBor() {}
@@ -238,7 +253,8 @@
 
   function somInit() {
     if (som.ctx) return som.ctx;
-    const AC = window.AudioContext || window.webkitAudioContext;
+    const AC = window.AudioContext || 
+window.webkitAudioContext;
     if (!AC) return null;
     try {
       const ctx = new AC({ latencyHint: 'interactive' });
@@ -252,7 +268,8 @@
         const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.Q.value = 0.55;
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5;
         g.connect(hp); hp.connect(lp); lp.connect(mix);
-        return { g, hp, lp };
+        return { g, hp, lp 
+};
       };
       const pen = camada(), bor = camada();
       somFiltros(bor.hp, bor.lp, 'borracha');
@@ -270,7 +287,8 @@
     let buf;
     if (banco && banco.length) {
       buf = banco[Math.floor(Math.random() * banco.length)];
-      som.sintetico = false;
+      som.sintetico = 
+false;
       som.hpPen.frequency.value = 320;
       som.lpPen.frequency.value = 3000;
     } else {
@@ -289,7 +307,8 @@
   function somPararFontePen() {
     const x = som.fontePen;
     if (!x || !som.ctx) return;
-    som.fontePen = null;
+    som.fontePen = 
+null;
     const t = som.ctx.currentTime;
     try {
       x.g.gain.cancelScheduledValues(t);
@@ -306,7 +325,8 @@
     som.ativo = true; som.apagar = !!apagar; som.vel = 0; som.dist = 0; som.dxAnt = 0; som.dyAnt = 0;
     som.t = som.tEvt = performance.now(); som.x = x; som.y = y;
     som.hist = [{ t: som.t, x, y }]; som.ax = x; som.ay = y; som.sLen = 0;
-    som.dipT = 0; som.dipMin = 1; som.dipAg = 0; som.fase = 0; som.m = 0; som.tM = som.t; som.vAnt = 0; som.tAnt = som.t; som.boost = 0; som.alvoAnt = 0; som.tAtualiza = 0;
+    som.dipT = 0; som.dipMin = 1; som.dipAg = 0; som.fase = 0; 
+som.m = 0; som.tM = som.t; som.vAnt = 0; som.tAnt = som.t; som.boost = 0; som.alvoAnt = 0; som.tAtualiza = 0;
     const t = ctx.currentTime;
     somPararFontePen();
     somPararFonteBor();
@@ -324,7 +344,8 @@
   const SOM_SURTO = 0.14;
   const SOM_TOM = 1.03;
   const SOM_BRILHO_DB = -1.5;
-  const SOM_DIRECAO_TOM = 0.065;
+  const SOM_DIRECAO_TOM = 
+0.065;
   const SOM_DIRECAO_BRILHO = 0.26;
   const SOM_DIRECAO_VOL = 0.11;
   const SOM_DIRECAO_GRAUS = -45;
@@ -341,7 +362,8 @@
     const f = ctx.createBufferSource();
     const g = ctx.createGain();
     g.gain.value = 0.0001; g.gain.setTargetAtTime(1, t, 0.012);
-    f.buffer = buf; f.loop = true;
+    f.buffer = buf; f.loop = 
+true;
     try { f.playbackRate.value = atual.f.playbackRate.value; } catch (e) {}
     f.connect(g); g.connect(som.gPen);
     f.start(0, Math.random() * buf.duration);
@@ -358,7 +380,8 @@
   }
 
   function somFatorEsquina(agora) {
-    if (!som.dipT) return 1;
+    if (!som.dipT) return 
+1;
     const dt = agora - som.dipT, ag = som.dipAg;
     const dipMs = 22 + 16 * ag, subidaMs = 45, voltaMs = 95;
     const pico = 1 + SOM_SURTO * (0.4 + 0.6 * ag);
@@ -377,7 +400,8 @@
 
   function somMover(x, y, pressao) {
     if (!som.ativo || !somLigado || !som.ctx) return;
-    if (som.apagar && !som.fonteBor) return;
+    if (som.apagar && !som.fonteBor) 
+return;
     const agora = performance.now();
 
     const movPx = Math.hypot(x - som.x, y - som.y);
@@ -394,7 +418,8 @@
     h.push({ t: agora, x, y });
     while (h.length > 2 && agora - h[0].t > SOM_JANELA_MS) h.shift();
 
-    const dxA = x - som.ax, dyA = y - som.ay, dA = Math.hypot(dxA, dyA);
+    const dxA = x - som.ax, dyA = y - som.ay, dA = Math.hypot(dxA, 
+dyA);
     if (dA >= SOM_ESQUINA_MIN) {
       if (som.sLen > 0) {
         const cos = (dxA * som.sx + dyA * som.sy) / (dA * som.sLen);
@@ -410,7 +435,8 @@
     for (let i = 1; i < h.length; i++) len += Math.hypot(h[i].x - h[i - 1].x, h[i].y - h[i - 1].y);
     const span = h[h.length - 1].t - h[0].t;
     if (span < 6) return;
-    const k = Math.max(0.5, Math.min(3, window.innerWidth / (window.screen.width || window.innerWidth)));
+    const k = Math.max(0.5, Math.min(3, window.innerWidth / 
+(window.screen.width || window.innerWidth)));
     const v = len / span * 1000 / Math.sqrt(k);
     som.vel = v;
 
@@ -428,7 +454,8 @@
     }
 
     const vUtil = Math.max(0, v - SOM_VEL_MIN);
-    const nv = Math.min(1, vUtil / (SOM_VEL_REF - SOM_VEL_MIN) + som.boost);
+    const nv = Math.min(1, vUtil / (SOM_VEL_REF - 
+SOM_VEL_MIN) + som.boost);
     const p = (typeof pressao === 'number' && pressao > 0) ? pressao : 0.5;
     const t = som.ctx.currentTime;
 
@@ -441,7 +468,8 @@
       som.alvoAnt = alvoB;
       if (som.fonteBor) som.fonteBor.playbackRate.setTargetAtTime(temGravacaoBor ? (SOM_TOM - 0.02 + nv * 0.10) : (0.85 + nv * 0.30), t, 0.12);
       return;
-    }
+    
+}
 
     {
       const h0 = h.length > 3 ? h[h.length - 3] : h[0];
@@ -457,7 +485,8 @@
 
     const f = somFatorEsquina(agora);
     const sinal = som.fase ? 1 : -1;
-    const tom = (1 + sinal * SOM_ALTERNA) * (1 + SOM_DIRECAO_TOM * mDir);
+    const tom = (1 + sinal * SOM_ALTERNA) * (1 + SOM_DIRECAO_TOM * 
+mDir);
 
     const alvo = Math.min(SOM_TETO * Math.pow(nv, 0.75) * (0.75 + 0.5 * p) * f * (1 + SOM_DIRECAO_VOL * mDir), 0.85);
     som.ganho.gain.cancelScheduledValues(t);
@@ -470,7 +499,8 @@
       som.fontePen.f.playbackRate.setTargetAtTime((SOM_TOM + nv * 0.08) * tom, t, 0.04);
     } else if (som.fontePen) {
       const pf = SOM_PERFIS[somPerfil];
-      som.lpPen.frequency.setTargetAtTime((pf.lpMin + nv * (pf.lpMax - pf.lpMin)) * brilho, t, 0.03);
+      som.lpPen.frequency.setTargetAtTime((pf.lpMin + nv * (pf.lpMax - pf.lpMin)) * brilho, t, 
+0.03);
       som.fontePen.f.playbackRate.setTargetAtTime((SOM_TOM + nv * 0.10) * tom, t, 0.04);
     }
   }
@@ -488,7 +518,8 @@
     if (!som.ctx) return;
     if (som.ativo && performance.now() - som.tEvt > 35) {
       if (som.alvoAnt > 0 || som.vel > 0) {
-        som.vel = 0; som.boost = 0; somSilenciarAgora(0.010);
+        som.vel = 0; som.boost = 0; 
+somSilenciarAgora(0.010);
       }
     }
     if (!som.ativo) {
@@ -506,7 +537,8 @@
 
   let ancora     = null;
   let ancoraTopo = 0;
-  let ultimoPontoDesenhado = 0;
+  let ultimoPontoDesenhado = 
+0;
   let lastFloatLeft = '';
 
   const elTraco = new WeakMap();
@@ -542,7 +574,8 @@
    * 2. MOTOR DO CANVAS E REDESENHO
    * ========================================== */
   function encontrarAncora() {
-    for (const sel of ANCORA_SELECTORS) {
+    for (const sel of ANCORA_SELECTORS) 
+{
       const el = document.querySelector(sel);
       if (el) return el;
     }
@@ -560,7 +593,8 @@
     const antes = canvas ? canvas.style.display : '';
     if (canvas) canvas.style.display = 'none';
     const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, window.innerHeight || 0);
-    if (canvas) canvas.style.display = antes;
+    if (canvas) canvas.style.display = 
+antes;
     return h;
   }
 
@@ -577,7 +611,8 @@
     const vh = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0) || 800;
     const novaEscala = Math.min(window.devicePixelRatio || 1, 2);
     const w  = document.documentElement.clientWidth || window.innerWidth;
-    const alvoH = Math.round(Math.max(vh * 1.5, Math.min(Math.max(paginaH, vh), vh * 2.4, 4096 / novaEscala)));
+    const alvoH = Math.round(Math.max(vh * 1.5, 
+Math.min(Math.max(paginaH, vh), vh * 2.4, 4096 / novaEscala)));
     const margem = (alvoH - vh) / 2;
     const sy = window.scrollY;
     const precisa = forcar || novaEscala !== escala || w !== janelaW || alvoH !== janelaH ||
@@ -592,7 +627,8 @@
     canvas.style.width  = w + 'px';
     canvas.style.height = alvoH + 'px';
     const pw = Math.round(w * escala), ph = Math.round(alvoH * escala);
-    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    if (canvas.width !== pw || canvas.height !== ph) { 
+canvas.width = pw; canvas.height = ph; }
     ctx.setTransform(escala, 0, 0, escala, 0, -janelaY * escala);
     return true;
   }
@@ -609,7 +645,8 @@
   }
 
   function garantirCanvas() {
-    if (!canvas || !ctx) { criarCanvas(); return; }
+    if (!canvas || !ctx) { criarCanvas(); return; 
+}
     if (!canvas.isConnected && document.body) {
       document.body.appendChild(canvas);
       paginaH = medirPaginaH();
@@ -627,7 +664,8 @@
       partes.unshift(el.tagName.toLowerCase() + ':nth-child(' + i + ')');
       el = pai;
     }
-    return el === document.body && partes.length ? partes.join(' > ') : null;
+    return el === document.body && partes.length ? partes.join(' > ') : 
+null;
   }
 
   function posEl(el) {
@@ -635,18 +673,52 @@
     return { top: r.top + window.scrollY, left: r.left + window.scrollX, vis: r.width > 0 && r.height > 0 };
   }
 
-  function escolherAncora(x, y) {
+  function ehElementoUtil(el) {
+    if (!el || el === document.body || el === document.documentElement) return false;
+    if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return false;
+    const d = getComputedStyle(el).display;
+    if (d === 'none' || d === 'contents' || d.indexOf('inline') === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  
+}
+
+  function blocoUtilEm(vx, vy, larguraTela) {
     let el = null;
-    try { el = document.elementFromPoint(x - window.scrollX, y - window.scrollY); } catch (e) {}
-    while (el && el !== document.body && el !== document.documentElement) {
-      if (el.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup')) return null;
-      const d = getComputedStyle(el).display;
-      if (d !== 'none' && d !== 'contents' && d.indexOf('inline') !== 0) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) return el;
-      }
+    try { el = document.elementFromPoint(vx, vy); } catch (e) {}
+    while (el && !ehElementoUtil(el)) {
+      if (el === document.body || el === document.documentElement) return null;
       el = el.parentElement;
     }
+    if (!el || el.tagName === 'MAIN') return null;
+    const r = el.getBoundingClientRect();
+    // Ignora containers largos demais (fundo da página / wrapper que engloba tudo)
+    if (r.width > larguraTela * 0.85) return null;
+    return el;
+  }
+
+  function escolherAncora(x, y, pontos) {
+    const larguraTela = document.documentElement.clientWidth 
+|| window.innerWidth;
+
+    // 1. Tenta o ponto exato onde o risco começou
+    let el = blocoUtilEm(x - window.scrollX, y - window.scrollY, larguraTela);
+    if (el) return el;
+
+    // 2. Se começou na margem, percorre alguns pontos do próprio risco até entrar no card
+    if (pontos && pontos.length > 1) {
+      const passo = Math.max(1, Math.floor(pontos.length / 8));
+      for (let i = 1; i < pontos.length; i += passo) {
+        el = blocoUtilEm(pontos[i].x - window.scrollX, pontos[i].y - window.scrollY, larguraTela);
+        if (el) return el;
+      }
+    }
+
+    // 3. Se o risco inteiro ficou na margem, ancora no botão "Responder" (que sempre desce junto com a 
+questão)
+    const btnResp = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Responder');
+    if (btnResp && ehElementoUtil(btnResp)) return btnResp;
+
     return null;
   }
 
@@ -659,7 +731,8 @@
     return el;
   }
 
-  function alinharTracos() {
+  function alinharTracos() 
+{
     let mudou = false;
     const cache = new Map();
     for (const t of tracos) {
@@ -678,7 +751,8 @@
         t.a.l = pos.left; t.a.t = pos.top;
         mudou = true;
       }
-    }
+    
+}
     return mudou;
   }
 
@@ -697,7 +771,8 @@
     }
     if (alinharTracos()) mudou = true;
     paginaH = medirPaginaH();
-    const reposicionou = posicionarJanela(false);
+    const reposicionou = 
+posicionarJanela(false);
     if (mudou || reposicionou) redesenharTudo();
     if (mudou) agendarSalvamento();
   }
@@ -715,7 +790,8 @@
       ctx.strokeStyle = 'rgba(0,0,0,1)';
       ctx.lineWidth   = traco.width * 5;
     } else {
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalCompositeOperation = 
+'source-over';
       ctx.strokeStyle = traco.color;
       ctx.lineWidth   = traco.width;
     }
@@ -733,7 +809,8 @@
       for (let i = i0 + 1; i < pts.length; i++) {
         ctx.lineWidth = larguraSegmento(t, pts[i - 1], pts[i]);
         ctx.beginPath();
-        ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+        ctx.moveTo(pts[i - 1].x, pts[i - 
+1].y);
         ctx.lineTo(pts[i].x, pts[i].y);
         ctx.stroke();
       }
@@ -752,7 +829,8 @@
     const lenSq = dx * dx + dy * dy;
     if (lenSq === 0) return Math.hypot(px - x1, py - y1);
     let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
-    t = Math.max(0, Math.min(1, t));
+    t = Math.max(0, Math.min(1, 
+t));
     return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
 
@@ -770,7 +848,8 @@
         if (distanciaPontoSegmento(x, y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y) <= tol) {
           colidiu = true; break;
         }
-      }
+      
+}
       if (colidiu) removidos.push(i);
     }
     if (removidos.length > 0) {
@@ -788,7 +867,8 @@
     limparCanvas();
     const topo = janelaY - 60, base = janelaY + janelaH + 60;
     for (const t of tracos) {
-      if (t.points.length < 2 || ocultos.has(t)) continue;
+      if (t.points.length < 2 || ocultos.has(t)) 
+continue;
       let minY = Infinity, maxY = -Infinity;
       for (const p of t.points) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
       if (maxY < topo || minY > base) continue;
@@ -805,7 +885,8 @@
     configurarEstiloCtx(tracoAtual);
     tracarPontos(tracoAtual, ultimoPontoDesenhado);
     ctx.restore();
-    ultimoPontoDesenhado = tracoAtual.points.length - 1;
+    ultimoPontoDesenhado = tracoAtual.points.length - 
+1;
   }
 
   /* ==========================================
@@ -822,9 +903,10 @@
   let ancoraPend = null;
   function resolverAncoraPendente() {
     const p = ancoraPend;
-    if (!p) return;
+    if (!p) 
+return;
     ancoraPend = null;
-    const el = escolherAncora(p.x, p.y);
+    const el = escolherAncora(p.x, p.y, p.t.points);
     const caminho = el ? caminhoDe(el) : null;
     if (!caminho) return;
     const pos = posEl(el);
@@ -840,7 +922,8 @@
     if (!paginaH) paginaH = medirPaginaH();
     if (posicionarJanela(false)) redesenharTudo();
     isDrawing = true;
-    ultimoPontoDesenhado = 0;
+    ultimoPontoDesenhado = 
+0;
     const borracha = isBorracha || !!apagar;
     snapshotSalvoBorrachaGesto = false;
 
@@ -858,7 +941,8 @@
     setTimeout(resolverAncoraPendente, 0);
   }
 
-  function adicionarPontoTraco(x, y, pressao) {
+  function adicionarPontoTraco(x, y, pressao) 
+{
     if (!isDrawing || !isEnabled) return;
     const borracha = isBorracha || (tracoAtual && tracoAtual.eraser) || (penInicio && penInicio.apagar);
     if (borracha || !tracoAtual) {
@@ -875,7 +959,8 @@
 
   function finalizarTraco() {
     somParar();
-    snapshotSalvoBorrachaGesto = false;
+    snapshotSalvoBorrachaGesto = 
+false;
     if (!isDrawing) return;
     isDrawing = false;
     if (tracoAtual && !tracoAtual.eraser) {
@@ -893,7 +978,8 @@
     tracoAtual = null;
     ancoraElTraco = null;
     redesenharTudo();
-    agendarSalvamento();
+    
+agendarSalvamento();
   }
 
   function mouseDeCaneta() {
@@ -910,7 +996,8 @@
     if (isEnabled && isDrawing && penId === null) {
       e.preventDefault();
       adicionarPontoTraco(e.pageX, e.pageY);
-      processarDesenhoPendente();
+      
+processarDesenhoPendente();
     }
   });
 
@@ -924,7 +1011,8 @@
   document.addEventListener('dragstart', (e) => { if (isEnabled && penRecente()) e.preventDefault(); }, true);
   document.addEventListener('selectionchange', () => {
     if (isEnabled && (penId !== null || penRecente())) {
-      const sel = window.getSelection && window.getSelection();
+      const sel = window.getSelection && 
+window.getSelection();
       if (sel && sel.rangeCount) sel.removeAllRanges();
     }
   });
@@ -939,7 +1027,8 @@
   function canetaApagando(e) {
     if (e && ((e.buttons & 34) !== 0 || e.button === 2 || e.button === 5)) return true;
     try { return !!(window.RabAndroid && typeof window.RabAndroid.botao === 'function' && window.RabAndroid.botao()); } catch (err) { return false; }
-  }
+  
+}
 
   document.addEventListener('pointerdown', (e) => {
     ultimoPonteiro = { tipo: e.pointerType, t: Date.now(), buttons: e.buttons, apaga: e.pointerType === 'pen' && canetaApagando(e) };
@@ -954,7 +1043,8 @@
   }, true);
 
   let ultimoRaw = 0;
-  function moverCaneta(e) {
+  function moverCaneta(e) 
+{
     ultimoPonteiro.t = Date.now();
     if (penId === null || e.pointerId !== penId || !isDrawing) return false;
     const apagandoAgora = canetaApagando(e);
@@ -971,7 +1061,8 @@
     return true;
   }
   document.addEventListener('pointerrawupdate', (e) => {
-    if (e.pointerType !== 'pen') return;
+    if (e.pointerType !== 'pen') 
+return;
     if (moverCaneta(e)) ultimoRaw = Date.now();
   }, true);
   document.addEventListener('pointermove', (e) => {
@@ -988,7 +1079,8 @@
     concluirGesto(e.clientX, e.clientY, penInicio, e.type === 'pointerup');
     penInicio = null;
   }
-  document.addEventListener('pointerup', fimCaneta, true);
+  document.addEventListener('pointerup', fimCaneta, 
+true);
   document.addEventListener('pointercancel', fimCaneta, true);
 
   document.addEventListener('contextmenu', (e) => {
@@ -1023,7 +1115,8 @@
         if (!(cfg.dedoDesenha && naZonaRolagem(t.clientX))) e.preventDefault();
         return;
       }
-    }
+    
+}
     if (isDrawing) return;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
@@ -1041,7 +1134,8 @@
     if (!isEnabled || !isDrawing || touchIdDesenho === null) return;
     const t = acharToque(e.touches);
     if (!t) return;
-    e.preventDefault();
+    
+e.preventDefault();
     adicionarPontoTraco(t.pageX, t.pageY);
     processarDesenhoPendente();
   }, { passive: false, capture: true });
@@ -1057,7 +1151,8 @@
 
   function clicarEm(cx, cy) {
     const el = elementoClicavel(cx, cy);
-    if (!el) return;
+    if (!el) 
+return;
     ['mousedown', 'mouseup', 'click'].forEach((tipo) => {
       el.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window, clientX: cx, clientY: cy }));
     });
@@ -1073,7 +1168,8 @@
   function concluirGesto(cx, cy, inicio, normal) {
     const toque = normal && inicio && tracoAtual &&
       Date.now() - inicio.t < 450 && extensaoTraco(tracoAtual.points) < 8;
-    if (toque && tracoAtual.points.length === 1) {
+    if (toque && tracoAtual.points.length === 1) 
+{
       const p = tracoAtual.points[0];
       tracoAtual.points.push({ x: p.x + 0.01, y: p.y, p: p.p });
       finalizarTraco();
@@ -1091,7 +1187,8 @@
     touchIdDesenho = null;
     concluirGesto(t.clientX, t.clientY, touchInicio, e.type === 'touchend');
     touchInicio = null;
-  }
+  
+}
   document.addEventListener('touchend', fimToque, true);
   document.addEventListener('touchcancel', fimToque, true);
 
@@ -1109,7 +1206,8 @@
     zonaEl.style.width = cfg.largura + 'vw';
     zonaEl.style.left  = cfg.lado === 'esquerda' ? '0' : 'auto';
     zonaEl.style.right = cfg.lado === 'direita'  ? '0' : 'auto';
-  }
+  
+}
 
   /* ==========================================
    * 4. INTERFACE GRÁFICA (UI COM ESTILOS INLINE)
@@ -1124,7 +1222,8 @@
   function getSVGIcon(name, pathData) {
     if (!SVG_CACHE[name]) {
       const str = `<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${pathData}</svg>`;
-      SVG_CACHE[name] = new DOMParser().parseFromString(str, 'image/svg+xml').documentElement;
+      SVG_CACHE[name] = new DOMParser().parseFromString(str, 
+'image/svg+xml').documentElement;
     }
     return SVG_CACHE[name].cloneNode(true);
   }
@@ -1138,7 +1237,8 @@
       p.classList.remove('rab-open');
       p.style.display = 'none';
     });
-  }
+  
+}
 
   function criarBotoes(tipo) {
     const wrap = document.createElement(tipo === 'float' ? 'div' : 'span');
@@ -1148,7 +1248,8 @@
     } else {
       wrap.className = 'rab-wrapper' + (tipo === 'topo' ? ' rab-wrapper-topo' : '');
       wrap.style.cssText = 'display:inline-flex;align-items:center;gap:0;margin:0 0 0 8px;vertical-align:middle;line-height:0;';
-    }
+    
+}
 
     const BASE = 'rab-btn';
 
@@ -1164,12 +1265,14 @@
     btnT.appendChild(miniDot);
 
     const popup = document.createElement('div');
-    popup.className = 'rab-popup';
+    popup.className = 
+'rab-popup';
     popup.style.cssText = tipo === 'float'
       ? 'position:absolute;top:0;left:calc(100% + 8px);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;'
       : tipo === 'topo'
         ? 'position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;'
-        : 'position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-size:12px;color:#333;white-space:nowrap;';
+        : 'position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;z-index:2147483648;min-width:140px;font-family:sans-serif;font-siz
+e:12px;color:#333;white-space:nowrap;';
 
     const rowCores = document.createElement('div');
     rowCores.className = 'rab-pop-row';
@@ -1185,7 +1288,8 @@
         color = hex;
         setAtivo(true); setBorracha(false);
         fecharTodosPopups();
-      });
+      
+});
       rowCores.appendChild(dot);
     });
     popup.appendChild(rowCores);
@@ -1204,7 +1308,8 @@
     slider.addEventListener('click', e => e.stopPropagation());
     slider.addEventListener('input', () => {
       lineWidth = parseInt(slider.value);
-      document.querySelectorAll('.rab-slider').forEach(sl => sl.value = lineWidth);
+      document.querySelectorAll('.rab-slider').forEach(sl => 
+sl.value = lineWidth);
     });
     rowEsp.appendChild(slider);
     popup.appendChild(rowEsp);
@@ -1223,7 +1328,8 @@
     let lpTimer = null, lpTime = 0;
     const abrirPopup = () => {
       lpTime = Date.now();
-      const vaiAbrir = !popup.classList.contains('rab-open');
+      const vaiAbrir = 
+!popup.classList.contains('rab-open');
       fecharTodosPopups();
       if (vaiAbrir) {
         popup.classList.add('rab-open');
@@ -1258,7 +1364,8 @@
     btnS.className = BASE + ' rab-btn-som';
     estilizarBtn(btnS);
     btnS.addEventListener('click', (e) => {
-      e.stopPropagation();
+      
+e.stopPropagation();
       somLigado = !somLigado;
       try { localStorage.setItem('rabisco_som_v1', somLigado ? '1' : '0'); } catch (err) {}
       if (somLigado) {
@@ -1273,7 +1380,8 @@
     btnD.title = 'Desfazer (Alt+Z)';
     estilizarBtn(btnD);
     btnD.appendChild(getSVGIcon('desfazer', `<path d='M3 7v6h6'/><path d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
-    btnD.addEventListener('click', (e) => { e.stopPropagation(); desfazer(); });
+    btnD.addEventListener('click', (e) => { e.stopPropagation(); desfazer(); 
+});
 
     const btnL = document.createElement('button');
     btnL.className = BASE + ' rab-btn-limpar';
@@ -1289,7 +1397,8 @@
     });
 
     wrap.appendChild(btnT);
-    wrap.appendChild(btnB);
+    
+wrap.appendChild(btnB);
     wrap.appendChild(btnS);
     wrap.appendChild(btnD);
     wrap.appendChild(btnL);
@@ -1308,7 +1417,8 @@
       } else {
         btn.style.setProperty('background-color', '#fff', 'important');
         btn.style.setProperty('border-color', '#d4d4d8', 'important');
-        btn.style.setProperty('color', '#52525b', 'important');
+        btn.style.setProperty('color', '#52525b', 
+'important');
       }
       const svg = btn.querySelector(':scope > svg');
       if (svg) svg.style.stroke = isEnabled ? '#fff' : '#52525b';
@@ -1323,7 +1433,8 @@
     });
     raiz.querySelectorAll('.rab-btn-som').forEach(btn => {
       btn.classList.toggle('rab-mudo', !somLigado);
-      btn.style.setProperty('color', somLigado ? '#52525b' : '#c0392b', 'important');
+      btn.style.setProperty('color', somLigado ? '#52525b' : '#c0392b', 
+'important');
       btn.title = somLigado ? 'Som do risco: ligado (toque para silenciar)' : 'Som do risco: mudo (toque para ligar)';
       const icone = somLigado
         ? getSVGIcon('som-on', `<path d='M11 5L6 9H2v6h4l5 4z'/><path d='M15.5 8.5a5 5 0 0 1 0 7'/><path d='M19 5a9 9 0 0 1 0 14'/>`)
@@ -1335,7 +1446,8 @@
     raiz.querySelectorAll('.rab-dot').forEach(d => {
       d.classList.toggle('rab-sel', d.dataset.hex === color);
       d.style.borderColor = d.dataset.hex === color ? '#222' : 'transparent';
-    });
+    
+});
     raiz.querySelectorAll('.rab-slider').forEach(sl => { sl.value = lineWidth; });
   }
 
@@ -1370,7 +1482,8 @@
    * ========================================== */
   function salvarSnapshot() {
     if (historico.length >= MAX_HIST) historico.shift();
-    historico.push(JSON.stringify(tracos));
+    
+historico.push(JSON.stringify(tracos));
   }
   function desfazer() {
     if (!historico.length) return;
@@ -1388,7 +1501,8 @@
     try {
       let d = localStorage.getItem(storageKey());
       if (!d) return;
-      tracos = JSON.parse(d);
+      tracos = 
+JSON.parse(d);
       ancoraTopo = getAncoraTop();
       if (alinharTracos()) agendarSalvamento();
       paginaH = medirPaginaH();
@@ -1407,7 +1521,8 @@
     fecharTodosPopups();
     atualizarZona();
     if (e.target.closest('button, a, [role="button"], [role="tab"]')) {
-      clearTimeout(ajusteTimer);
+      
+clearTimeout(ajusteTimer);
       ajusteTimer = setTimeout(verificarDeslocamento, 300);
       setTimeout(verificarDeslocamento, 1500);
       setTimeout(verificarDeslocamento, 4000);
@@ -1425,7 +1540,8 @@
       const m = comp.dataset.url.match(/\/questao\/(\d+)/);
       if (m) return `vq_q_${m[1]}`;
     }
-    const rev = document.querySelector('[data-revisar^="questao:"]');
+    const rev = 
+document.querySelector('[data-revisar^="questao:"]');
     if (rev) {
       const m = rev.getAttribute('data-revisar').match(/questao:(\d+)/);
       if (m) return `vq_q_${m[1]}`;
@@ -1442,7 +1558,8 @@
     if (!novoId || novoId === questaoIdAtual) return;
     const antigo = questaoIdAtual;
     clearTimeout(saveTimer);
-    isDrawing = false; tracoAtual = null;
+    isDrawing = false; tracoAtual = 
+null;
     if (antigo !== null) {
       if (APAGAR_SALVO_AO_TROCAR) { try { localStorage.removeItem(chave(antigo)); } catch (e) {} }
       tracos = []; historico = [];
@@ -1460,7 +1577,8 @@
     setInterval(() => {
       garantirCss();
       verificarTroca();
-      garantirCanvas();
+      
+garantirCanvas();
       injetar();
       atualizarZona();
       if ((tracos.length || isEnabled) && !isDrawing) ajustarERedesenhar();
@@ -1477,7 +1595,8 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.altKey && e.key.toLowerCase() === 'r') setAtivo(!isEnabled);
+    if (e.altKey && e.key.toLowerCase() === 'r') 
+setAtivo(!isEnabled);
     if (e.altKey && e.key.toLowerCase() === 'z') desfazer();
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setTimeout(verificarTroca, 300); setTimeout(verificarTroca, 1200); }
   });
@@ -1504,7 +1623,8 @@
 
     // 2. Barra de baixo (ao lado do botão "Responder") — só aparece se a questão for muito grande
     const botoes = Array.from(document.querySelectorAll('button'));
-    const btnResponder = botoes.find(b => b.textContent.trim() === 'Responder');
+    const btnResponder = botoes.find(b => b.textContent.trim() === 
+'Responder');
     const containerResp = btnResponder && btnResponder.parentElement;
     const barraBaixoExistente = containerResp && containerResp.querySelector(':scope > .rab-wrapper:not(.rab-wrapper-topo)');
     if (containerResp && questaoEhMuitoGrande(barraTopo, btnResponder)) {
@@ -1519,7 +1639,8 @@
     }
 
     // 3. Barra lateral flutuante removida
-    const floatMenu = document.getElementById('rab-wrapper-float');
+    const floatMenu = 
+document.getElementById('rab-wrapper-float');
     if (floatMenu) floatMenu.remove();
 
     const nova = encontrarAncora();
@@ -1532,7 +1653,8 @@
   history.replaceState = function (...a) { origReplace(...a); setTimeout(verificarTroca, 300); };
   window.addEventListener('popstate', () => { setTimeout(verificarTroca, 300); setTimeout(verificarTroca, 1200); });
 
-  /* Iniciar Aplicação */
+  /* Iniciar Aplicação 
+*/
   criarCanvas();
   criarZona();
   injetar();
@@ -1549,7 +1671,8 @@
     if ((tracos.length || isEnabled) && e.target && e.target.tagName === 'IMG') agendarVerificacao(100);
   }, true);
 
-  let scrollPendente = false;
+  let scrollPendente = 
+false;
   window.addEventListener('scroll', () => {
     if (scrollPendente || isDrawing) return;
     scrollPendente = true;
@@ -1559,7 +1682,5 @@
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.5 (borracha por stroke no botão da S Pen + sem clique com a caneta)');
+  console.log('⚡ Rabiscador VerdeQ 9.6 (sem barra lateral + barra inferior sob demanda + borracha por stroke S Pen + sem clique caneta + âncora margem)');
 })();
-
-Configuring digital stylus button behavior
