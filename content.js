@@ -1023,7 +1023,7 @@ return;
   let ultimoPonteiro = { tipo: '', t: 0, buttons: 0, apaga: false };
 
   // v9.6.1: memória do botão (hover/contato) + rótulo de diagnóstico
-  const RAB_DEBUG = true; // troque para false depois de testar
+  const RAB_DEBUG = false; // troque para false depois de testar
   let penHover = { b: 0, t: 0 };
   let penContato = false, barrilHover = false; // botão apertado ANTES de encostar (S Pen reporta buttons=1 no hover)
   let dbgEl = null, dbgUltBtns = -1;
