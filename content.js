@@ -1535,13 +1535,29 @@ d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
     redesenharTudo();
     agendarSalvamento();
   }
-  function agendarSalvamento() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try { localStorage.setItem(storageKey(), JSON.stringify(tracos)); } catch 
-(e) {}
-    }, SAVE_DELAY);
-  }
+ let geracaoSalvamento = 0;
+
+function agendarSalvamento() {
+  clearTimeout(saveTimer);
+  const gen = geracaoSalvamento;
+  const key = storageKey();
+  saveTimer = setTimeout(() => {
+    // descarta salvamento "velho" se a questão mudou no meio do caminho
+    if (gen !== geracaoSalvamento || key !== storageKey()) return;
+    try { localStorage.setItem(key, JSON.stringify(tracos)); } catch (e) {}
+  }, SAVE_DELAY);
+}
+
+function purgarRiscosSalvos() {
+  try {
+    const apagar = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf('rabisco_vq_v1_') === 0) apagar.push(k);
+    }
+    apagar.forEach((k) => localStorage.removeItem(k));
+  } catch (e) {}
+}
   function carregarTracos() {
     try {
       let d = localStorage.getItem(storageKey());
@@ -1603,11 +1619,13 @@ clearTimeout(ajusteTimer);
     if (!novoId || novoId === questaoIdAtual) return;
     const antigo = questaoIdAtual;
     clearTimeout(saveTimer);
-    isDrawing = false; tracoAtual = null;
-    if (antigo !== null) {
-      if (APAGAR_SALVO_AO_TROCAR) { try { localStorage.removeItem(chave(antigo)); } catch (e) {} }
-      tracos = []; historico = [];
-      limparCanvas();
+geracaoSalvamento++;
+isDrawing = false; tracoAtual = null;
+if (antigo !== null) {
+  if (APAGAR_SALVO_AO_TROCAR) purgarRiscosSalvos();
+  tracos = []; historico = [];
+  limparCanvas();
+}
     
 }
     questaoIdAtual = novoId;
