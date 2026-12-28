@@ -538,7 +538,8 @@
   const FLOAT_FOLGA = 12;
   const BAIXA_LATENCIA = false;
   const RESPONDER_POR_CIRCULO = true;
-  const DEBUG_CIRCULO = true; // mostra o motivo quando o círculo não é aceito; troque para false depois de testar
+  const CIRCULO_MAX_PX = 120; // círculo maior que isso não conta (evita circular o retângulo todo)
+  const DEBUG_CIRCULO = false; // mostra o motivo quando o círculo não é aceito; troque para false depois de testar
   const ATRASO_RESPONDER_MS = 900; // tempo para cancelar tocando no aviso
 
   function chave(id) { return 'rabisco_vq_v1_' + id; }
@@ -997,7 +998,7 @@
     }
     const w = maxX - minX, h = maxY - minY, m = Math.max(w, h);
     if (m < 14) { avisoDebug('muito pequeno (' + Math.round(m) + 'px)'); return; }
-    if (m > 900) { avisoDebug('muito grande (' + Math.round(m) + 'px)'); return; }
+    if (m > CIRCULO_MAX_PX) { avisoDebug('grande demais (' + Math.round(m) + 'px) - circule só a letra'); return; }
     const p0 = pts[0], pn = pts[pts.length - 1];
     const dFecha = Math.hypot(pn.x - p0.x, pn.y - p0.y);
     if (dFecha > m * 0.5) { avisoDebug('não fechou (' + Math.round(dFecha) + ' de ' + Math.round(m) + 'px)'); return; }
@@ -1019,23 +1020,15 @@
     if (!alts.length) { avisoDebug('nenhuma .alt[data-letra] na questão'); return; }
     const centro = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 + window.scrollX, y: r.top + r.height / 2 + window.scrollY }; };
 
-    // 1) letra dentro do círculo
+    // só vale circular a LETRA (span.letra): o centro da letra precisa estar dentro do círculo
+    // e o círculo precisa estar centrado nela (não em volta do retângulo todo)
     let cand = alts.filter((alt) => {
       const el = alt.querySelector('.letra') || alt.querySelector('.escolher');
       if (!el) return false;
       const c = centro(el);
-      return pontoNoPoligono(c.x, c.y, pts);
+      return pontoNoPoligono(c.x, c.y, pts) && Math.hypot(c.x - cx, c.y - cy) <= m * 0.4;
     });
-    // 2) círculo em volta do texto: centro do círculo dentro da alternativa
-    if (!cand.length) {
-      cand = alts.filter((alt) => {
-        const el = alt.querySelector('.escolher') || alt;
-        const r = el.getBoundingClientRect();
-        const x = cx - window.scrollX, y = cy - window.scrollY;
-        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-      });
-    }
-    if (!cand.length) { avisoDebug('nenhuma alternativa dentro do círculo'); return; }
+    if (!cand.length) { avisoDebug('nenhuma letra dentro do círculo'); return; }
     if (cand.length > 1) {
       cand.sort((a, b) => {
         const ca = centro(a.querySelector('.letra') || a), cb = centro(b.querySelector('.letra') || b);
