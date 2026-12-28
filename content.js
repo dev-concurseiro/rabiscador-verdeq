@@ -13,8 +13,7 @@
       #rab-wrapper-float {
         display:flex !important; position:fixed !important; left:12px !important; top:50% !important; transform:translateY(-50%) !important;
         flex-direction:column !important; gap:6px !important; z-index:2147483647 !important;
-        background:rgba(255,255,255,0.95) !important; padding:6px !important; 
-border-radius:8px !important;
+        background:rgba(255,255,255,0.95) !important; padding:6px !important; border-radius:8px !important;
         box-shadow:0 4px 15px rgba(0,0,0,0.2) !important; border:1px solid #ccc !important;
       }
       .rab-btn {
@@ -25,8 +24,7 @@ border-radius:8px !important;
         color:#52525b !important; box-sizing:border-box !important;
       }
       .rab-btn:hover { background:#f4f4f5 !important; color:#18181b !important; }
-      .rab-btn svg { width:20px !important; height:20px !important; 
-}
+      .rab-btn svg { width:20px !important; height:20px !important; }
       .rab-btn-toggle.rab-on { color:#fff !important; }
       .rab-btn-toggle.rab-on svg { stroke:#fff !important; }
       .rab-btn-borracha.rab-on { background:#d68910 !important; border-color:#b7770d !important; color:#fff !important; }
@@ -37,8 +35,7 @@ border-radius:8px !important;
         background:#fff !important; border:1px solid #ccc !important; border-radius:8px !important; padding:10px !important;
         box-shadow:0 4px 18px rgba(0,0,0,.2) !important; display:none; flex-direction:column !important; gap:8px !important;
         z-index:2147483648 !important; min-width:140px !important; font-family:'Segoe UI',sans-serif !important; font-size:12px !important; color:#333 !important;
-        white-space:nowrap 
-!important;
+        white-space:nowrap !important;
       }
       .rab-wrapper-topo .rab-popup { bottom:auto !important; top:calc(100% + 6px) !important; left:auto !important; right:0 !important; transform:none !important; }
       #rab-wrapper-float .rab-popup { bottom:auto !important; top:0 !important; left:calc(100% + 8px) !important; transform:none !important; }
@@ -48,8 +45,7 @@ border-radius:8px !important;
       .rab-dot.rab-sel { border-color:#222 !important; }
       .rab-slider { width:90px !important; }
       .rab-mini-dot {
-        width:7px !important; height:7px !important; border-radius:50% !important; position:absolute !important; bottom:3px !important; right:3px 
-!important;
+        width:7px !important; height:7px !important; border-radius:50% !important; position:absolute !important; bottom:3px !important; right:3px !important;
         border:1px solid rgba(0,0,0,.25) !important; pointer-events:none !important;
       }
       #rabisco-canvas { position:absolute !important; top:0 !important; left:0 !important; z-index:2147483640 !important; pointer-events:none !important; }
@@ -61,8 +57,7 @@ border-radius:8px !important;
       }
       body.rab-modo-desenho .rab-btn, body.rab-modo-borracha .rab-btn,
       body.rab-modo-desenho a, body.rab-modo-borracha a,
-      body.rab-modo-desenho button, body.rab-modo-borracha 
-button,
+      body.rab-modo-desenho button, body.rab-modo-borracha button,
       body.rab-modo-desenho input, body.rab-modo-borracha input {
         cursor:pointer !important; user-select:auto !important; -webkit-user-select:auto !important;
       }
@@ -75,8 +70,7 @@ button,
     (document.head || document.documentElement).appendChild(s);
   }
   window.__rabAplicarCss = garantirCss;
-  
-garantirCss();
+  garantirCss();
 
   /* ==========================================
    * 1. ESTADO GLOBAL E VARIÁVEIS
@@ -92,8 +86,7 @@ garantirCss();
   const usarPressao = true;
 
   /* ==========================================
-   * SOM DO RISCO (gravações reais da S Pen via Web Audio, com fallback 
-sintético)
+   * SOM DO RISCO (gravações reais da S Pen via Web Audio, com fallback sintético)
    * ========================================== */
   let somLigado = true;
   try { somLigado = localStorage.getItem('rabisco_som_v1') !== '0'; } catch (e) {}
@@ -109,8 +102,7 @@ sintético)
 
   const SOM_TIMBRES = {
     suave: { hp: 300, lpMin: 1600, lpMax: 3200, rug: 95,  prof: 0.70, vol: 1.2 },
-    macio: { hp: 240, lpMin: 1200, lpMax: 2400, rug: 70,  prof: 0.75, vol: 1.4 
-}
+    macio: { hp: 240, lpMin: 1200, lpMax: 2400, rug: 70,  prof: 0.75, vol: 1.4 }
   };
   const SOM_TIMBRE = 'suave';
   const SOM_PERFIS = {
@@ -123,8 +115,7 @@ sintético)
   try { const sp = localStorage.getItem('rabisco_som_perfil_v1'); if (sp && SOM_ESTILOS.includes(sp)) somPerfil = sp; } catch (e) {}
 
   const som = { ctx: null, ganho: null, gPen: null, gBor: null, fontePen: null, fonteBor: null,
-                hpPen: null, lpPen: null, hpBor: null, lpBor: null, tex: {}, banco: {}, carregando: {}, sintetico: 
-true,
+                hpPen: null, lpPen: null, hpBor: null, lpBor: null, tex: {}, banco: {}, carregando: {}, sintetico: true,
                 ativo: false, apagar: false, vel: 0, dist: 0, t: 0, tEvt: 0, x: 0, y: 0, dxAnt: 0, dyAnt: 0,
                 hist: [], ax: 0, ay: 0, sx: 0, sy: 0, sLen: 0, dipT: 0, dipMin: 1, dipAg: 0, fase: 0, m: 0, tM: 0, vAnt: 0, tAnt: 0, boost: 0, alvoAnt: 0, tAtualiza: 0 };
 
@@ -136,8 +127,7 @@ true,
     const aRug = Math.exp(-2 * Math.PI * p.rug / sr), aDrift = Math.exp(-2 * Math.PI * 2.5 / sr);
     for (let c = 0; c < 2; c++) {
       const x = new Float32Array(m), env = new Float32Array(m), dr = new Float32Array(m);
-      let r = 0, q = 
-0;
+      let r = 0, q = 0;
       for (let i = 0; i < m; i++) {
         r = aRug * r + (1 - aRug) * (Math.random() * 2 - 1);
         q = aDrift * q + (1 - aDrift) * (Math.random() * 2 - 1);
@@ -154,8 +144,7 @@ true,
       const d = buf.getChannelData(c);
       for (let i = 0; i < n; i++) {
         if (i < xf) {
-          const t = i / 
-xf;
+          const t = i / xf;
           d[i] = x[i] * Math.sqrt(t) + x[n + i] * Math.sqrt(1 - t);
         } else d[i] = x[i];
       }
@@ -172,8 +161,7 @@ xf;
     const p = SOM_PERFIS[nomePerfil];
     hp.frequency.value = p.hp;
     lp.frequency.value = p.lpMin;
-  
-}
+  }
 
   function somLoop(ctx, b) {
     const sr = b.sampleRate, trim = 1200, xf = Math.floor(sr * 0.1);
@@ -189,8 +177,7 @@ xf;
       }
     }
     return out;
-  
-}
+  }
 
   const SOM_RMS_ALVO = 0.10;
   function somNormalizar(b) {
@@ -207,8 +194,7 @@ xf;
       for (let i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] * g);
     }
     return b;
-  
-}
+  }
 
   function somCarregarBanco(id) {
     const ctx = som.ctx;
@@ -222,8 +208,7 @@ xf;
         .then((ab) => new Promise((ok, err) => ctx.decodeAudioData(ab, ok, err)))
         .then((b) => { lista.push(somLoop(ctx, somNormalizar(b))); })
         .catch(() => {})
-    
-);
+    );
     som.carregando[id] = Promise.all(tarefas).then(() => {
       som.carregando[id] = null;
       if (lista.length) {
@@ -257,8 +242,7 @@ xf;
     if (!AC) return null;
     try {
       const ctx = new AC({ latencyHint: 'interactive' });
-      const mix = ctx.createGain(); mix.gain.value = 
-1;
+      const mix = ctx.createGain(); mix.gain.value = 1;
       const ganho = ctx.createGain(); ganho.gain.value = 0;
       const brilhoGeral = ctx.createBiquadFilter(); brilhoGeral.type = 'highshelf';
       brilhoGeral.frequency.value = 3000; brilhoGeral.gain.value = SOM_BRILHO_DB;
@@ -271,8 +255,7 @@ xf;
         return { g, hp, lp };
       };
       const pen = camada(), bor = camada();
-      somFiltros(bor.hp, bor.lp, 
-'borracha');
+      somFiltros(bor.hp, bor.lp, 'borracha');
       Object.assign(som, { ctx, ganho, gPen: pen.g, hpPen: pen.hp, lpPen: pen.lp, gBor: bor.g, hpBor: bor.hp, lpBor: bor.lp });
       somCarregarBanco(somPerfil);
       somCarregarBanco('borracha');
@@ -288,8 +271,7 @@ xf;
     if (banco && banco.length) {
       buf = banco[Math.floor(Math.random() * banco.length)];
       som.sintetico = false;
-      som.hpPen.frequency.value = 
-320;
+      som.hpPen.frequency.value = 320;
       som.lpPen.frequency.value = 3000;
     } else {
       buf = somTextura(ctx, somPerfil);
@@ -306,8 +288,7 @@ xf;
 
   function somPararFontePen() {
     const x = som.fontePen;
-    if (!x || !som.ctx) 
-return;
+    if (!x || !som.ctx) return;
     som.fontePen = null;
     const t = som.ctx.currentTime;
     try {
@@ -323,8 +304,7 @@ return;
     if (!ctx) return;
     if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
     som.ativo = true; som.apagar = !!apagar; som.vel = 0; som.dist = 0; som.dxAnt = 0; som.dyAnt = 0;
-    som.t = som.tEvt = performance.now(); som.x = x; som.y = 
-y;
+    som.t = som.tEvt = performance.now(); som.x = x; som.y = y;
     som.hist = [{ t: som.t, x, y }]; som.ax = x; som.ay = y; som.sLen = 0;
     som.dipT = 0; som.dipMin = 1; som.dipAg = 0; som.fase = 0; som.m = 0; som.tM = som.t; som.vAnt = 0; som.tAnt = som.t; som.boost = 0; som.alvoAnt = 0; som.tAtualiza = 0;
     const t = ctx.currentTime;
@@ -339,8 +319,7 @@ y;
   const SOM_TETO = 0.58;
   const SOM_JANELA_MS = 28;
   const SOM_ESQUINA_COS = 0.15;
-  const SOM_ESQUINA_MIN = 
-4;
+  const SOM_ESQUINA_MIN = 4;
   const SOM_QUEDA = 0.28;
   const SOM_SURTO = 0.14;
   const SOM_TOM = 1.03;
@@ -356,8 +335,7 @@ y;
     const ctx = som.ctx, atual = som.fontePen;
     if (!ctx || !atual || !atual.f.buffer) return;
     const banco = som.banco[somPerfil];
-    const buf = (banco && banco.length) ? banco[Math.floor(Math.random() * banco.length)] : 
-atual.f.buffer;
+    const buf = (banco && banco.length) ? banco[Math.floor(Math.random() * banco.length)] : atual.f.buffer;
     const t = ctx.currentTime;
     try { atual.g.gain.setTargetAtTime(0.0001, t, 0.012); atual.f.stop(t + 0.08); } catch (e) {}
     const f = ctx.createBufferSource();
@@ -372,8 +350,7 @@ atual.f.buffer;
 
   function somEsquina(cos, agora) {
     const agudez = Math.min(1, (SOM_ESQUINA_COS - cos) / (SOM_ESQUINA_COS + 1));
-    som.dipT = 
-agora;
+    som.dipT = agora;
     som.dipAg = agudez;
     som.dipMin = Math.max(0.35, 1 - SOM_QUEDA * 1.15 * agudez);
     som.fase ^= 1;
@@ -390,8 +367,7 @@ agora;
       const u = (dt - dipMs) / subidaMs;
       return som.dipMin + (pico - som.dipMin) * (u * u * (3 - 2 * u));
     }
-    if (dt < dipMs + subidaMs + voltaMs) 
-{
+    if (dt < dipMs + subidaMs + voltaMs) {
       const u = (dt - dipMs - subidaMs) / voltaMs;
       return pico + (1 - pico) * (u * u * (3 - 2 * u));
     }
@@ -408,8 +384,7 @@ agora;
     if (movPx < 0.75) {
       if (agora - som.tEvt > 35 && som.alvoAnt > 0) {
         som.vel = 0; som.boost = 0; somSilenciarAgora(0.012);
-      
-}
+      }
       return;
     }
 
@@ -426,8 +401,7 @@ agora;
         if (cos < SOM_ESQUINA_COS && !som.apagar) somEsquina(cos, agora);
       }
       som.sx = dxA; som.sy = dyA; som.sLen = dA; som.ax = x; som.ay = y;
-    
-}
+    }
 
     if (agora - som.tAtualiza < 8) return;
     som.tAtualiza = agora;
@@ -442,8 +416,7 @@ agora;
 
     if (v < SOM_VEL_MIN || len < 0.9) {
       som.boost = 0; som.vAnt = v; som.tAnt = agora;
-      if (som.alvoAnt > 0) 
-somSilenciarAgora(0.012);
+      if (som.alvoAnt > 0) somSilenciarAgora(0.012);
       return;
     }
 
@@ -471,8 +444,7 @@ somSilenciarAgora(0.012);
     }
 
     {
-      const h0 = h.length > 3 ? h[h.length - 3] : 
-h[0];
+      const h0 = h.length > 3 ? h[h.length - 3] : h[0];
       const h1 = h[h.length - 1];
       const dx = h1.x - h0.x, dy = h1.y - h0.y;
       if (Math.hypot(dx, dy) >= 2.0) {
@@ -498,8 +470,7 @@ h[0];
       som.fontePen.f.playbackRate.setTargetAtTime((SOM_TOM + nv * 0.08) * tom, t, 0.04);
     } else if (som.fontePen) {
       const pf = SOM_PERFIS[somPerfil];
-      som.lpPen.frequency.setTargetAtTime((pf.lpMin + nv * (pf.lpMax - pf.lpMin)) * brilho, t, 
-0.03);
+      som.lpPen.frequency.setTargetAtTime((pf.lpMin + nv * (pf.lpMax - pf.lpMin)) * brilho, t, 0.03);
       som.fontePen.f.playbackRate.setTargetAtTime((SOM_TOM + nv * 0.10) * tom, t, 0.04);
     }
   }
@@ -515,8 +486,7 @@ h[0];
   let somOcioso = 0;
   setInterval(() => {
     if (!som.ctx) return;
-    if (som.ativo && performance.now() - som.tEvt > 35) 
-{
+    if (som.ativo && performance.now() - som.tEvt > 35) {
       if (som.alvoAnt > 0 || som.vel > 0) {
         som.vel = 0; som.boost = 0; somSilenciarAgora(0.010);
       }
@@ -532,8 +502,7 @@ h[0];
   let saveTimer  = null;
 
   let ctx        = null;
-  let canvas     = 
-null;
+  let canvas     = null;
 
   let ancora     = null;
   let ancoraTopo = 0;
@@ -556,6 +525,9 @@ null;
   let touchInicio = null;
   let penId = null;
   let penInicio = null;
+  let gestoDeCaneta = false;
+  let respTimer = null;
+  let geracaoSalvamento = 0;
 
   const cfg = { dedoDesenha: false, lado: 'direita', largura: 20 };
   const SAVE_DELAY = 900;
@@ -565,10 +537,11 @@ null;
   const APAGAR_SALVO_AO_TROCAR = true;
   const FLOAT_FOLGA = 12;
   const BAIXA_LATENCIA = false;
+  const RESPONDER_POR_CIRCULO = true;
+  const ATRASO_RESPONDER_MS = 900; // tempo para cancelar tocando no aviso
 
   function chave(id) { return 'rabisco_vq_v1_' + id; }
-  function storageKey() { return chave(questaoIdAtual || getQuestaoId() || 
-'sem-id'); }
+  function storageKey() { return chave(questaoIdAtual || getQuestaoId() || 'sem-id'); }
 
   /* ==========================================
    * 2. MOTOR DO CANVAS E REDESENHO
@@ -585,8 +558,7 @@ null;
     if (!ancora) return 0;
     let top = 0, el = ancora;
     while (el) { top += el.offsetTop || 0; el = el.offsetParent; }
-    return 
-top;
+    return top;
   }
 
   function medirPaginaH() {
@@ -602,8 +574,7 @@ top;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-ctx.restore();
+    ctx.restore();
   }
 
   function posicionarJanela(forcar) {
@@ -616,8 +587,7 @@ ctx.restore();
     const sy = window.scrollY;
     const precisa = forcar || novaEscala !== escala || w !== janelaW || alvoH !== janelaH ||
       (janelaY > 0 && sy < janelaY + margem * 0.5) ||
-      (janelaY + janelaH < paginaH - 1 && sy + vh > janelaY + janelaH - 
-margem * 0.5);
+      (janelaY + janelaH < paginaH - 1 && sy + vh > janelaY + janelaH - margem * 0.5);
     if (!precisa) return false;
 
     escala = novaEscala; janelaW = w; janelaH = alvoH;
@@ -632,8 +602,7 @@ margem * 0.5);
     return true;
   }
 
-  function criarCanvas() 
-{
+  function criarCanvas() {
     if (document.getElementById('rabisco-canvas')) return;
     canvas = document.createElement('canvas');
     canvas.id = 'rabisco-canvas';
@@ -648,8 +617,7 @@ margem * 0.5);
     if (!canvas || !ctx) { criarCanvas(); return; }
     if (!canvas.isConnected && document.body) {
       document.body.appendChild(canvas);
-      paginaH = 
-medirPaginaH();
+      paginaH = medirPaginaH();
       posicionarJanela(true);
       redesenharTudo();
     }
@@ -681,8 +649,7 @@ medirPaginaH();
     return r.width > 0 && r.height > 0;
   }
 
-  function blocoUtilEm(vx, vy, larguraTela) 
-{
+  function blocoUtilEm(vx, vy, larguraTela) {
     let el = null;
     try { el = document.elementFromPoint(vx, vy); } catch (e) {}
     while (el && !ehElementoUtil(el)) {
@@ -697,8 +664,7 @@ medirPaginaH();
   }
 
   function escolherAncora(x, y, pontos) {
-    const larguraTela = document.documentElement.clientWidth || 
-window.innerWidth;
+    const larguraTela = document.documentElement.clientWidth || window.innerWidth;
 
     // 1. Tenta o ponto exato onde o risco começou
     let el = blocoUtilEm(x - window.scrollX, y - window.scrollY, larguraTela);
@@ -745,8 +711,7 @@ window.innerWidth;
       const dx = pos.left - t.a.l, dy = pos.top - t.a.t;
       if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
         for (const p of t.points) { p.x += dx; p.y += dy; }
-        t.a.l = pos.left; t.a.t = 
-pos.top;
+        t.a.l = pos.left; t.a.t = pos.top;
         mudou = true;
       }
     }
@@ -763,8 +728,7 @@ pos.top;
         if (t.a) continue;
         for (const p of t.points) { p.y += delta; }
         mudou = true;
-      
-}
+      }
       ancoraTopo = novoTop;
     }
     if (alinharTracos()) mudou = true;
@@ -780,8 +744,7 @@ pos.top;
   }
 
   function configurarEstiloCtx(traco) {
-    ctx.lineCap = 
-'round';
+    ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (traco.eraser) {
       ctx.globalCompositeOperation = 'destination-out';
@@ -797,8 +760,7 @@ pos.top;
   function larguraSegmento(t, a, b) {
     if (!t.pr || t.eraser || a.p === undefined || b.p === undefined) return t.width;
     const f = 0.35 + 1.25 * ((a.p + b.p) / 2);
-    return t.width * Math.max(0.3, Math.min(1.8, 
-f));
+    return t.width * Math.max(0.3, Math.min(1.8, f));
   }
 
   function tracarPontos(t, i0) {
@@ -815,8 +777,7 @@ f));
     }
     ctx.beginPath();
     ctx.moveTo(pts[i0].x, pts[i0].y);
-    for (let i = i0 + 1; i < pts.length; i++) ctx.lineTo(pts[i].x, 
-pts[i].y);
+    for (let i = i0 + 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.stroke();
   }
 
@@ -833,8 +794,7 @@ pts[i].y);
 
   function apagarPorTraco(x, y) {
     if (!tracos.length) return false;
-    const raioHit = Math.max(16, lineWidth * 
-2.5);
+    const raioHit = Math.max(16, lineWidth * 2.5);
     const removidos = [];
     for (let i = tracos.length - 1; i >= 0; i--) {
       const t = tracos[i];
@@ -850,8 +810,7 @@ pts[i].y);
       if (colidiu) removidos.push(i);
     }
     if (removidos.length > 0) {
-      if (!snapshotSalvoBorrachaGesto) { salvarSnapshot(); 
-snapshotSalvoBorrachaGesto = true; }
+      if (!snapshotSalvoBorrachaGesto) { salvarSnapshot(); snapshotSalvoBorrachaGesto = true; }
       for (const idx of removidos) tracos.splice(idx, 1);
       redesenharTudo();
       agendarSalvamento();
@@ -867,8 +826,7 @@ snapshotSalvoBorrachaGesto = true; }
     for (const t of tracos) {
       if (t.points.length < 2 || ocultos.has(t)) continue;
       let minY = Infinity, maxY = -Infinity;
-      for (const p of t.points) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; 
-}
+      for (const p of t.points) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
       if (maxY < topo || minY > base) continue;
       ctx.save();
       configurarEstiloCtx(t);
@@ -884,24 +842,22 @@ snapshotSalvoBorrachaGesto = true; }
     tracarPontos(tracoAtual, ultimoPontoDesenhado);
     ctx.restore();
     ultimoPontoDesenhado = tracoAtual.points.length - 1;
-  
-}
+  }
 
   /* ==========================================
    * 3. LISTENERS DE EVENTOS
    * ========================================== */
   function isUIElement(e) {
-    return e.target.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup, button, a, input, select, textarea, [role="button"]') !== null;
+    return e.target.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup, #rab-toast, button, a, input, select, textarea, [role="button"]') !== null;
   }
 
   function isUIToque(e) {
-    return e.target.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup, input, select, textarea') !== null;
+    return e.target.closest('.rab-wrapper, #rab-wrapper-float, .rab-popup, #rab-toast, input, select, textarea') !== null;
   }
 
   let ancoraPend = null;
   function resolverAncoraPendente() {
-    const p = 
-ancoraPend;
+    const p = ancoraPend;
     if (!p) return;
     ancoraPend = null;
     const el = escolherAncora(p.x, p.y, p.t.points);
@@ -917,8 +873,7 @@ ancoraPend;
 
   function iniciarTraco(x, y, apagar, pressao) {
     garantirCanvas();
-    if (!paginaH) paginaH = 
-medirPaginaH();
+    if (!paginaH) paginaH = medirPaginaH();
     if (posicionarJanela(false)) redesenharTudo();
     isDrawing = true;
     ultimoPontoDesenhado = 0;
@@ -934,8 +889,7 @@ medirPaginaH();
 
     tracoAtual = { color, width: lineWidth, eraser: false, points: [{ x, y, p: pressaoValida(pressao) }] };
     if (usarPressao) tracoAtual.pr = 1;
-    ancoraElTraco = 
-null;
+    ancoraElTraco = null;
     ancoraPend = { t: tracoAtual, x, y };
     setTimeout(resolverAncoraPendente, 0);
   }
@@ -951,8 +905,7 @@ null;
     const ult = tracoAtual.points[tracoAtual.points.length - 1];
     if (Math.abs(x - ult.x) + Math.abs(y - ult.y) < 1) return;
     const p = pressaoValida(pressao);
-    const ps = p === undefined ? ult.p : (ult.p === undefined ? p : ult.p * 0.6 + 
-p * 0.4);
+    const ps = p === undefined ? ult.p : (ult.p === undefined ? p : ult.p * 0.6 + p * 0.4);
     tracoAtual.points.push({ x, y, p: ps });
   }
 
@@ -961,6 +914,7 @@ p * 0.4);
     snapshotSalvoBorrachaGesto = false;
     if (!isDrawing) return;
     isDrawing = false;
+    let tracoFinal = null;
     if (tracoAtual && !tracoAtual.eraser) {
       resolverAncoraPendente();
       if (tracoAtual.points.length > 1) {
@@ -969,15 +923,94 @@ p * 0.4);
           const pos = posEl(ancoraElTraco);
           tracoAtual.a.t = pos.top; tracoAtual.a.l = pos.left;
           elTraco.set(tracoAtual, ancoraElTraco);
-        
-}
+        }
         tracos.push(tracoAtual);
+        tracoFinal = tracoAtual;
       }
     }
     tracoAtual = null;
     ancoraElTraco = null;
     redesenharTudo();
     agendarSalvamento();
+    if (tracoFinal && gestoDeCaneta && !isBorracha && RESPONDER_POR_CIRCULO) tentarResponderPorCirculo(tracoFinal);
+  }
+
+  /* ---------- Responder circulando a letra ---------- */
+  function pontoNoPoligono(px, py, pts) {
+    let dentro = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+      if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) dentro = !dentro;
+    }
+    return dentro;
+  }
+
+  function mostrarAviso(texto, onCancelar) {
+    let t = document.getElementById('rab-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'rab-toast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;background:rgba(24,24,27,.92);color:#fff;font:600 14px/1.2 sans-serif;padding:12px 18px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:pointer;';
+      document.body.appendChild(t);
+    }
+    t.textContent = texto;
+    t.onclick = (ev) => { ev.stopPropagation(); onCancelar(); };
+  }
+
+  function esconderAviso() {
+    const t = document.getElementById('rab-toast');
+    if (t) t.remove();
+  }
+
+  function tentarResponderPorCirculo(t) {
+    const pts = t.points;
+    if (pts.length < 12) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    const w = maxX - minX, h = maxY - minY, m = Math.max(w, h);
+    if (m < 18 || m > 700) return;
+    const p0 = pts[0], pn = pts[pts.length - 1];
+    if (Math.hypot(pn.x - p0.x, pn.y - p0.y) > m * 0.35) return;     // não fechou
+    let a2 = 0;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a2 += pts[j].x * pts[i].y - pts[i].x * pts[j].y;
+    if (Math.abs(a2) / 2 < w * h * 0.3) return;                       // rabisco sem área
+
+    const q = document.getElementById('questao');
+    const resp = document.getElementById('responder');
+    const res = document.getElementById('resultado');
+    if (!q || !resp) return;
+    if (res && !res.classList.contains('oculto')) return;             // já respondida
+
+    const dentro = Array.from(q.querySelectorAll('.alt[data-letra]')).filter((alt) => {
+      const el = alt.querySelector('.letra') || alt.querySelector('.escolher');
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return pontoNoPoligono(r.left + r.width / 2 + window.scrollX, r.top + r.height / 2 + window.scrollY, pts);
+    });
+    if (dentro.length !== 1) return;                                  // nenhuma ou ambígua
+
+    const alt = dentro[0], letra = alt.getAttribute('data-letra');
+    const btn = alt.querySelector('.escolher');
+    if (!btn) return;
+    const idQ = questaoIdAtual;
+
+    clearTimeout(respTimer);
+    btn.click();
+    mostrarAviso('Marcando ' + letra + '… toque aqui para cancelar', () => {
+      clearTimeout(respTimer);
+      esconderAviso();
+    });
+    respTimer = setTimeout(() => {
+      esconderAviso();
+      if (idQ !== questaoIdAtual) return;                             // trocou de questão
+      const r = document.getElementById('responder');
+      if (r && !r.disabled) r.click();
+    }, ATRASO_RESPONDER_MS);
   }
 
   function mouseDeCaneta() {
@@ -985,8 +1018,7 @@ p * 0.4);
   }
 
   document.addEventListener('mousedown', (e) => {
-    if (!isEnabled || isUIElement(e) || Date.now() - ultimoToque < 700 || mouseDeCaneta()) 
-return;
+    if (!isEnabled || isUIElement(e) || Date.now() - ultimoToque < 700 || mouseDeCaneta()) return;
     e.preventDefault();
     iniciarTraco(e.pageX, e.pageY);
   });
@@ -1015,15 +1047,14 @@ return;
   });
 
   function naZonaRolagem(x) {
-    const w = document.documentElement.clientWidth || window.innerWidth, larg = w * cfg.largura / 
-100;
+    const w = document.documentElement.clientWidth || window.innerWidth, larg = w * cfg.largura / 100;
     return cfg.lado === 'esquerda' ? x <= larg : x >= w - larg;
   }
 
   let ultimoPonteiro = { tipo: '', t: 0, buttons: 0, apaga: false };
 
   // v9.6.1: memória do botão (hover/contato) + rótulo de diagnóstico
-  const RAB_DEBUG = false; // troque para false depois de testar
+  const RAB_DEBUG = false; // troque para true para ver o rótulo de diagnóstico
   let penHover = { b: 0, t: 0 };
   let penContato = false, barrilHover = false; // botão apertado ANTES de encostar (S Pen reporta buttons=1 no hover)
   let dbgEl = null, dbgUltBtns = -1;
@@ -1077,8 +1108,7 @@ return;
   document.addEventListener('pointerdown', (e) => {
     ultimoPonteiro = { tipo: e.pointerType, t: Date.now(), buttons: e.buttons, apaga: e.pointerType === 'pen' && canetaApagando(e) };
     if (e.pointerType !== 'pen') return;
-    if (!isEnabled || isDrawing || isUIToque(e)) 
-return;
+    if (!isEnabled || isDrawing || isUIToque(e)) return;
     if (cfg.dedoDesenha && naZonaRolagem(e.clientX)) return;
     e.preventDefault();
     penId = e.pointerId;
@@ -1093,8 +1123,7 @@ return;
     if (penId === null || e.pointerId !== penId || !isDrawing) return false;
     const apagandoAgora = canetaApagando(e);
     if (apagandoAgora) {
-      ultimoPonteiro.apaga = 
-true;
+      ultimoPonteiro.apaga = true;
       if (penInicio) penInicio.apagar = true;
       if (tracoAtual) { tracoAtual = null; somParar(); }
     }
@@ -1110,8 +1139,7 @@ true;
     if (moverCaneta(e)) ultimoRaw = Date.now();
   }, true);
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'pen') 
-return;
+    if (e.pointerType !== 'pen') return;
     if (Date.now() - ultimoRaw < 80) { ultimoPonteiro.t = Date.now(); return; }
     moverCaneta(e);
   }, true);
@@ -1121,15 +1149,16 @@ return;
     ultimoPonteiro.t = Date.now();
     if (penId === null || e.pointerId !== penId) return;
     penId = null;
+    gestoDeCaneta = true;
     concluirGesto(e.clientX, e.clientY, penInicio, e.type === 'pointerup');
+    gestoDeCaneta = false;
     penInicio = null;
   }
   document.addEventListener('pointerup', fimCaneta, true);
   document.addEventListener('pointercancel', fimCaneta, true);
 
   document.addEventListener('contextmenu', (e) => {
-    if (isEnabled && ultimoPonteiro.tipo === 'pen' && Date.now() - 
-ultimoPonteiro.t < 1500 && !isUIToque(e)) e.preventDefault();
+    if (isEnabled && ultimoPonteiro.tipo === 'pen' && Date.now() - ultimoPonteiro.t < 1500 && !isUIToque(e)) e.preventDefault();
   }, true);
 
   function toqueEhCaneta(t) {
@@ -1145,8 +1174,7 @@ ultimoPonteiro.t < 1500 && !isUIToque(e)) e.preventDefault();
 
   function acharToque(lista) {
     for (let i = 0; i < lista.length; i++) {
-      if (lista[i].identifier === touchIdDesenho) return 
-lista[i];
+      if (lista[i].identifier === touchIdDesenho) return lista[i];
     }
     return null;
   }
@@ -1163,8 +1191,7 @@ lista[i];
       }
     }
     if (isDrawing) return;
-    for (let i = 0; i < e.changedTouches.length; i++) 
-{
+    for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
       if (toqueDeveDesenhar(t)) {
         e.preventDefault();
@@ -1181,8 +1208,7 @@ lista[i];
     const t = acharToque(e.touches);
     if (!t) return;
     e.preventDefault();
-    adicionarPontoTraco(t.pageX, 
-t.pageY);
+    adicionarPontoTraco(t.pageX, t.pageY);
     processarDesenhoPendente();
   }, { passive: false, capture: true });
 
@@ -1196,8 +1222,7 @@ t.pageY);
   }
 
   function clicarEm(cx, cy) {
-    const el = elementoClicavel(cx, 
-cy);
+    const el = elementoClicavel(cx, cy);
     if (!el) return;
     ['mousedown', 'mouseup', 'click'].forEach((tipo) => {
       el.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window, clientX: cx, clientY: cy }));
@@ -1213,8 +1238,7 @@ cy);
 
   function concluirGesto(cx, cy, inicio, normal) {
     const toque = normal && inicio && tracoAtual &&
-      Date.now() - inicio.t < 450 && extensaoTraco(tracoAtual.points) < 
-8;
+      Date.now() - inicio.t < 450 && extensaoTraco(tracoAtual.points) < 8;
     if (toque && tracoAtual.points.length === 1) {
       const p = tracoAtual.points[0];
       tracoAtual.points.push({ x: p.x + 0.01, y: p.y, p: p.p });
@@ -1231,8 +1255,7 @@ cy);
     const t = acharToque(e.changedTouches);
     if (!t) return;
     touchIdDesenho = null;
-    concluirGesto(t.clientX, t.clientY, touchInicio, e.type === 
-'touchend');
+    concluirGesto(t.clientX, t.clientY, touchInicio, e.type === 'touchend');
     touchInicio = null;
   }
   document.addEventListener('touchend', fimToque, true);
@@ -1248,8 +1271,7 @@ cy);
     if (!zonaEl || !zonaEl.isConnected) criarZona();
     const mostrar = !!document.querySelector('.rab-popup-cfg.rab-open') || (isEnabled && cfg.dedoDesenha);
     zonaEl.style.display = mostrar ? 'block' : 'none';
-    if (!mostrar) 
-return;
+    if (!mostrar) return;
     zonaEl.style.width = cfg.largura + 'vw';
     zonaEl.style.left  = cfg.lado === 'esquerda' ? '0' : 'auto';
     zonaEl.style.right = cfg.lado === 'direita'  ? '0' : 'auto';
@@ -1266,8 +1288,7 @@ return;
 
   const SVG_CACHE = {};
   function getSVGIcon(name, pathData) {
-    if (!SVG_CACHE[name]) 
-{
+    if (!SVG_CACHE[name]) {
       const str = `<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${pathData}</svg>`;
       SVG_CACHE[name] = new DOMParser().parseFromString(str, 'image/svg+xml').documentElement;
     }
@@ -1276,8 +1297,7 @@ return;
 
   function estilizarBtn(btn) {
     btn.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:8px;background:#fff;border:1px solid #d4d4d8;cursor:pointer;padding:0;margin:0 2px;position:relative;color:#52525b;box-sizing:border-box;flex-shrink:0;';
-  
-}
+  }
 
   function fecharTodosPopups() {
     document.querySelectorAll('.rab-popup').forEach(p => {
@@ -1304,8 +1324,7 @@ return;
     estilizarBtn(btnT);
     btnT.appendChild(getSVGIcon('caneta', `<path d='M12 20h9'/><path d='M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'/>`));
 
-    const miniDot = 
-document.createElement('span');
+    const miniDot = document.createElement('span');
     miniDot.className = 'rab-mini-dot';
     miniDot.style.cssText = `width:7px;height:7px;border-radius:50%;position:absolute;bottom:3px;right:3px;border:1px solid rgba(0,0,0,.25);pointer-events:none;background:${color};`;
     btnT.appendChild(miniDot);
@@ -1323,8 +1342,7 @@ document.createElement('span');
     rowCores.style.cssText = 'display:flex;align-items:center;gap:7px;';
     CORES.forEach(({ hex, nome }) => {
       const dot = document.createElement('div');
-      dot.className = 'rab-dot' + (hex === color ? ' rab-sel' : 
-'');
+      dot.className = 'rab-dot' + (hex === color ? ' rab-sel' : '');
       dot.dataset.hex = hex;
       dot.title = nome;
       dot.style.cssText = `width:20px;height:20px;border-radius:50%;cursor:pointer;border:3px solid ${hex === color ? '#222' : 'transparent'};flex-shrink:0;background:${hex};`;
@@ -1339,8 +1357,7 @@ document.createElement('span');
     popup.appendChild(rowCores);
 
     const rowEsp = document.createElement('div');
-    rowEsp.className = 
-'rab-pop-row';
+    rowEsp.className = 'rab-pop-row';
     rowEsp.style.cssText = 'display:flex;align-items:center;gap:7px;';
     const spanEsp = document.createElement('span');
     spanEsp.textContent = 'Esp:';
@@ -1356,8 +1373,7 @@ document.createElement('span');
       document.querySelectorAll('.rab-slider').forEach(sl => sl.value = lineWidth);
     });
     rowEsp.appendChild(slider);
-    
-popup.appendChild(rowEsp);
+    popup.appendChild(rowEsp);
     btnT.appendChild(popup);
 
     btnT.addEventListener('click', (e) => {
@@ -1374,8 +1390,7 @@ popup.appendChild(rowEsp);
     const abrirPopup = () => {
       lpTime = Date.now();
       const vaiAbrir = !popup.classList.contains('rab-open');
-      
-fecharTodosPopups();
+      fecharTodosPopups();
       if (vaiAbrir) {
         popup.classList.add('rab-open');
         popup.style.display = 'flex';
@@ -1407,8 +1422,7 @@ fecharTodosPopups();
 
     const btnS = document.createElement('button');
     btnS.className = BASE + ' rab-btn-som';
-    
-estilizarBtn(btnS);
+    estilizarBtn(btnS);
     btnS.addEventListener('click', (e) => {
       e.stopPropagation();
       somLigado = !somLigado;
@@ -1424,8 +1438,7 @@ estilizarBtn(btnS);
     btnD.className = BASE + ' rab-btn-desfazer';
     btnD.title = 'Desfazer (Alt+Z)';
     estilizarBtn(btnD);
-    btnD.appendChild(getSVGIcon('desfazer', `<path d='M3 7v6h6'/><path 
-d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
+    btnD.appendChild(getSVGIcon('desfazer', `<path d='M3 7v6h6'/><path d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
     btnD.addEventListener('click', (e) => { e.stopPropagation(); desfazer(); });
 
     const btnL = document.createElement('button');
@@ -1457,8 +1470,7 @@ d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
       if (isEnabled) {
         btn.style.setProperty('background-color', color, 'important');
         btn.style.setProperty('border-color', color, 'important');
-        btn.style.setProperty('color', '#fff', 
-'important');
+        btn.style.setProperty('color', '#fff', 'important');
       } else {
         btn.style.setProperty('background-color', '#fff', 'important');
         btn.style.setProperty('border-color', '#d4d4d8', 'important');
@@ -1473,8 +1485,7 @@ d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
       btn.style.setProperty('border-color', isBorracha ? '#b7770d' : '#d4d4d8', 'important');
       btn.style.setProperty('color', isBorracha ? '#fff' : '#52525b', 'important');
       const svg = btn.querySelector(':scope > svg');
-      if (svg) svg.style.stroke = isBorracha ? '#fff' : 
-'#52525b';
+      if (svg) svg.style.stroke = isBorracha ? '#fff' : '#52525b';
     });
     raiz.querySelectorAll('.rab-btn-som').forEach(btn => {
       btn.classList.toggle('rab-mudo', !somLigado);
@@ -1486,8 +1497,7 @@ d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
       const antigo = btn.querySelector(':scope > svg');
       if (antigo) antigo.replaceWith(icone); else btn.prepend(icone);
     });
-    raiz.querySelectorAll('.rab-mini-dot').forEach(md => { md.style.background = color; 
-});
+    raiz.querySelectorAll('.rab-mini-dot').forEach(md => { md.style.background = color; });
     raiz.querySelectorAll('.rab-dot').forEach(d => {
       d.classList.toggle('rab-sel', d.dataset.hex === color);
       d.style.borderColor = d.dataset.hex === color ? '#222' : 'transparent';
@@ -1503,8 +1513,7 @@ d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
     } else if (!isBorracha) {
       document.body.classList.add('rab-modo-desenho');
       document.body.classList.remove('rab-modo-borracha');
-    
-}
+    }
     aplicarEstado(document);
     atualizarZona();
     if (on) ajustarERedesenhar();
@@ -1535,29 +1544,26 @@ d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>`));
     redesenharTudo();
     agendarSalvamento();
   }
- let geracaoSalvamento = 0;
-
-function agendarSalvamento() {
-  clearTimeout(saveTimer);
-  const gen = geracaoSalvamento;
-  const key = storageKey();
-  saveTimer = setTimeout(() => {
-    // descarta salvamento "velho" se a questão mudou no meio do caminho
-    if (gen !== geracaoSalvamento || key !== storageKey()) return;
-    try { localStorage.setItem(key, JSON.stringify(tracos)); } catch (e) {}
-  }, SAVE_DELAY);
-}
-
-function purgarRiscosSalvos() {
-  try {
-    const apagar = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.indexOf('rabisco_vq_v1_') === 0) apagar.push(k);
-    }
-    apagar.forEach((k) => localStorage.removeItem(k));
-  } catch (e) {}
-}
+  function agendarSalvamento() {
+    clearTimeout(saveTimer);
+    const gen = geracaoSalvamento;
+    const key = storageKey();
+    saveTimer = setTimeout(() => {
+      // descarta salvamento "velho" se a questão mudou no meio do caminho
+      if (gen !== geracaoSalvamento || key !== storageKey()) return;
+      try { localStorage.setItem(key, JSON.stringify(tracos)); } catch (e) {}
+    }, SAVE_DELAY);
+  }
+  function purgarRiscosSalvos() {
+    try {
+      const apagar = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('rabisco_vq_v1_') === 0) apagar.push(k);
+      }
+      apagar.forEach((k) => localStorage.removeItem(k));
+    } catch (e) {}
+  }
   function carregarTracos() {
     try {
       let d = localStorage.getItem(storageKey());
@@ -1572,8 +1578,7 @@ function purgarRiscosSalvos() {
   }
 
   /* ==========================================
-   * 6. CICLO DE POSICIONAMENTO E INJEÇÃO 
-(VerdeQ)
+   * 6. CICLO DE POSICIONAMENTO E INJEÇÃO (VerdeQ)
    * ========================================== */
   let ajusteTimer;
   function verificarDeslocamento() { ajustarERedesenhar(); }
@@ -1584,14 +1589,15 @@ function purgarRiscosSalvos() {
     if (e.target.closest('button, a, [role="button"], [role="tab"]')) {
       clearTimeout(ajusteTimer);
       ajusteTimer = setTimeout(verificarDeslocamento, 300);
+      setTimeout(verificarTroca, 300);
+      setTimeout(verificarTroca, 1200);
       setTimeout(verificarDeslocamento, 1500);
       setTimeout(verificarDeslocamento, 4000);
     }
   });
 
   window.addEventListener('resize', () => {
-    
-clearTimeout(ajusteTimer);
+    clearTimeout(ajusteTimer);
     ajusteTimer = setTimeout(() => { if (!isDrawing) ajustarERedesenhar(); }, 300);
   });
 
@@ -1607,8 +1613,7 @@ clearTimeout(ajusteTimer);
       if (m) return `vq_q_${m[1]}`;
     }
     const mUrl = location.pathname.match(/\/cadernos\/(\d+)\/q\/(\d+)/);
-    if (mUrl) return 
-`vq_${mUrl[1]}_${mUrl[2]}`;
+    if (mUrl) return `vq_${mUrl[1]}_${mUrl[2]}`;
     return `vq_${location.href}`;
   }
 
@@ -1619,15 +1624,14 @@ clearTimeout(ajusteTimer);
     if (!novoId || novoId === questaoIdAtual) return;
     const antigo = questaoIdAtual;
     clearTimeout(saveTimer);
-geracaoSalvamento++;
-isDrawing = false; tracoAtual = null;
-if (antigo !== null) {
-  if (APAGAR_SALVO_AO_TROCAR) purgarRiscosSalvos();
-  tracos = []; historico = [];
-  limparCanvas();
-}
-    
-}
+    geracaoSalvamento++;
+    clearTimeout(respTimer); esconderAviso();
+    isDrawing = false; tracoAtual = null;
+    if (antigo !== null) {
+      if (APAGAR_SALVO_AO_TROCAR) purgarRiscosSalvos();
+      tracos = []; historico = [];
+      limparCanvas();
+    }
     questaoIdAtual = novoId;
     ancora = encontrarAncora();
     ancoraTopo = getAncoraTop();
@@ -1660,8 +1664,7 @@ if (antigo !== null) {
     if (e.altKey && e.key.toLowerCase() === 'r') setAtivo(!isEnabled);
     if (e.altKey && e.key.toLowerCase() === 'z') desfazer();
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setTimeout(verificarTroca, 300); setTimeout(verificarTroca, 1200); }
-  
-});
+  });
 
   function questaoEhMuitoGrande(barraTopo, btnResponder) {
     if (!btnResponder) return false;
@@ -1687,8 +1690,7 @@ if (antigo !== null) {
     const botoes = Array.from(document.querySelectorAll('button'));
     const btnResponder = botoes.find(b => b.textContent.trim() === 'Responder');
     const containerResp = btnResponder && btnResponder.parentElement;
-    const barraBaixoExistente = containerResp && 
-containerResp.querySelector(':scope > .rab-wrapper:not(.rab-wrapper-topo)');
+    const barraBaixoExistente = containerResp && containerResp.querySelector(':scope > .rab-wrapper:not(.rab-wrapper-topo)');
     if (containerResp && questaoEhMuitoGrande(barraTopo, btnResponder)) {
       if (!barraBaixoExistente) {
         const w = criarBotoes('inline');
@@ -1717,8 +1719,7 @@ containerResp.querySelector(':scope > .rab-wrapper:not(.rab-wrapper-topo)');
   /* Iniciar Aplicação */
   criarCanvas();
   criarZona();
-  
-injetar();
+  injetar();
   verificarTroca();
   setAtivo(true);
   iniciarCicloSeguro();
@@ -1733,8 +1734,7 @@ injetar();
   }, true);
 
   let scrollPendente = false;
-  window.addEventListener('scroll', () => 
-{
+  window.addEventListener('scroll', () => {
     if (scrollPendente || isDrawing) return;
     scrollPendente = true;
     requestAnimationFrame(() => {
@@ -1743,5 +1743,5 @@ injetar();
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.6 (sem barra lateral + barra inferior sob demanda + borracha por stroke S Pen + sem clique caneta + âncora margem)');
+  console.log('⚡ Rabiscador VerdeQ 9.7 (círculo responde + apagar ao trocar + botão S Pen 9.6.1 + sem barra lateral + barra inferior sob demanda + borracha por stroke S Pen + sem clique caneta + âncora margem)');
 })();
