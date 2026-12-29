@@ -530,6 +530,12 @@
   let geracaoSalvamento = 0;
 
   const cfg = { dedoDesenha: false, lado: 'direita', largura: 20 };
+
+  // Configurações do menu (engrenagem) - ficam salvas no aparelho
+  const CONF_KEY = 'rabisco_cfg_v1';
+  const conf = { barraLateral: false, circulo: true, avisosCirculo: false };
+  try { Object.assign(conf, JSON.parse(localStorage.getItem(CONF_KEY) || '{}')); } catch (e) {}
+  function salvarConf() { try { localStorage.setItem(CONF_KEY, JSON.stringify(conf)); } catch (e) {} }
   const SAVE_DELAY = 900;
 
   // --- Específico do VerdeQ ---
@@ -538,9 +544,7 @@
   const FLOAT_FOLGA = 12;
   const BAIXA_LATENCIA = false;
   const PERSISTIR_RISCOS = false; // false = riscos nunca ficam salvos (somem ao trocar/voltar/recarregar)
-  const RESPONDER_POR_CIRCULO = true;
-  const CIRCULO_MAX_PX = 120; // círculo maior que isso não conta (evita circular o retângulo todo)
-  const DEBUG_CIRCULO = true; // mostra o motivo quando o círculo não é aceito; troque para false depois de testar
+  const CIRCULO_MAX_PX = 140; // círculo maior que isso não conta (evita circular o retângulo todo)
   const ATRASO_RESPONDER_MS = 900; // tempo para cancelar tocando no aviso
 
   function chave(id) { return 'rabisco_vq_v1_' + id; }
@@ -935,9 +939,9 @@
     ancoraElTraco = null;
     redesenharTudo();
     agendarSalvamento();
-    if (tracoFinal && RESPONDER_POR_CIRCULO && !isBorracha) {
+    if (tracoFinal && conf.circulo && !isBorracha) {
       if (gestoDeCaneta) tentarResponderPorCirculo(tracoFinal);
-      else if (DEBUG_CIRCULO && tracoFinal.points.length >= 8) avisoDebug('gesto sem caneta (pointer)');
+      else if (conf.avisosCirculo && tracoFinal.points.length >= 8) avisoDebug('gesto sem caneta (pointer)');
     }
   }
 
@@ -970,7 +974,7 @@
 
   let dbgToastTimer = null;
   function avisoDebug(msg) {
-    if (!DEBUG_CIRCULO) return;
+    if (!conf.avisosCirculo) return;
     mostrarAviso('Círculo: ' + msg, () => esconderAviso());
     clearTimeout(dbgToastTimer);
     dbgToastTimer = setTimeout(esconderAviso, 2500);
@@ -989,7 +993,7 @@
 
   function tentarResponderPorCirculo(t) {
     const pts = t.points;
-    if (pts.length < 8) { if (pts.length >= 3) avisoDebug('poucos pontos (' + pts.length + ')'); return; }
+    if (pts.length < 6) { if (pts.length >= 3) avisoDebug('poucos pontos (' + pts.length + ')'); return; }
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const p of pts) {
       if (p.x < minX) minX = p.x;
@@ -1002,13 +1006,26 @@
     if (m > CIRCULO_MAX_PX) { avisoDebug('grande demais (' + Math.round(m) + 'px) - circule só a letra'); return; }
     const p0 = pts[0], pn = pts[pts.length - 1];
     const dFecha = Math.hypot(pn.x - p0.x, pn.y - p0.y);
-    if (dFecha > m * 0.5) { avisoDebug('não fechou (' + Math.round(dFecha) + ' de ' + Math.round(m) + 'px)'); return; }
     let a2 = 0, cx = 0, cy = 0;
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a2 += pts[j].x * pts[i].y - pts[i].x * pts[j].y;
     for (const p of pts) { cx += p.x; cy += p.y; }
     cx /= pts.length; cy /= pts.length;
     const areaRel = (Math.abs(a2) / 2) / (w * h || 1);
-    if (areaRel < 0.2) { avisoDebug('sem área (' + areaRel.toFixed(2) + ')'); return; }
+    // curvatura total: um círculo "gira" ~360° mesmo feito rápido, torto ou sem fechar direito
+    let giro = 0, ant = null, ult = pts[0];
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i].x - ult.x, dy = pts[i].y - ult.y;
+      if (Math.hypot(dx, dy) < 2.5) continue;
+      if (ant) giro += Math.atan2(ant.x * dy - ant.y * dx, ant.x * dx + ant.y * dy);
+      ant = { x: dx, y: dy }; ult = pts[i];
+    }
+    const giroGraus = Math.abs(giro) * 180 / Math.PI;
+    const fechado = dFecha <= m * 0.65 && areaRel >= 0.15;
+    const girou = giroGraus >= 220 && areaRel >= 0.1;
+    if (!fechado && !girou) {
+      avisoDebug('não parece círculo (fecha ' + Math.round(dFecha) + '/' + Math.round(m) + 'px, giro ' + Math.round(giroGraus) + '°, área ' + areaRel.toFixed(2) + ')');
+      return;
+    }
 
     const q = document.getElementById('questao');
     const resp = document.getElementById('responder');
@@ -1027,7 +1044,8 @@
       const el = alt.querySelector('.letra') || alt.querySelector('.escolher');
       if (!el) return false;
       const c = centro(el);
-      return pontoNoPoligono(c.x, c.y, pts) && Math.hypot(c.x - cx, c.y - cy) <= m * 0.4;
+      const dc = Math.hypot(c.x - cx, c.y - cy);
+      return dc <= m * 0.5 && (pontoNoPoligono(c.x, c.y, pts) || dc <= m * 0.3);
     });
     if (!cand.length) { avisoDebug('nenhuma letra dentro do círculo'); return; }
     if (cand.length > 1) {
@@ -1499,14 +1517,54 @@
       agendarSalvamento();
     });
 
+    const btnC = document.createElement('button');
+    btnC.className = BASE + ' rab-btn-conf';
+    btnC.title = 'Configurações';
+    estilizarBtn(btnC);
+    btnC.appendChild(getSVGIcon('engrenagem', `<circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/>`));
+
+    const popupC = document.createElement('div');
+    popupC.className = 'rab-popup rab-popup-conf';
+    popupC.style.cssText = popup.style.cssText + 'min-width:240px;';
+    const ITENS_CONF = [
+      ['barraLateral', 'Barra lateral'],
+      ['circulo', 'Responder circulando a letra'],
+      ['avisosCirculo', 'Avisos do círculo (teste)']
+    ];
+    ITENS_CONF.forEach(([k, rotulo]) => {
+      const lab = document.createElement('label');
+      lab.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox'; chk.className = 'rab-chk'; chk.dataset.k = k; chk.checked = !!conf[k];
+      chk.style.cssText = 'width:18px;height:18px;margin:0;';
+      chk.addEventListener('change', () => { conf[k] = chk.checked; salvarConf(); aplicarConf(); });
+      lab.appendChild(chk);
+      lab.appendChild(document.createTextNode(rotulo));
+      popupC.appendChild(lab);
+    });
+    popupC.addEventListener('click', (e) => e.stopPropagation());
+    btnC.appendChild(popupC);
+    btnC.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const vaiAbrir = !popupC.classList.contains('rab-open');
+      fecharTodosPopups();
+      if (vaiAbrir) { popupC.classList.add('rab-open'); popupC.style.display = 'flex'; }
+    });
+
     wrap.appendChild(btnT);
     wrap.appendChild(btnB);
     wrap.appendChild(btnS);
     wrap.appendChild(btnD);
     wrap.appendChild(btnL);
+    wrap.appendChild(btnC);
 
     aplicarEstado(wrap);
     return wrap;
+  }
+
+  function aplicarConf() {
+    document.querySelectorAll('.rab-chk').forEach((c) => { c.checked = !!conf[c.dataset.k]; });
+    injetar();
   }
 
   function aplicarEstado(raiz) {
@@ -1749,9 +1807,13 @@
       barraBaixoExistente.remove();
     }
 
-    // 3. Barra lateral flutuante removida
+    // 3. Barra lateral flutuante (opcional: ligue no menu de configurações)
     const floatMenu = document.getElementById('rab-wrapper-float');
-    if (floatMenu) floatMenu.remove();
+    if (conf.barraLateral) {
+      if (!floatMenu && document.body) document.body.appendChild(criarBotoes('float'));
+    } else if (floatMenu) {
+      floatMenu.remove();
+    }
 
     const nova = encontrarAncora();
     if (nova !== ancora) { ancora = nova; ancoraTopo = getAncoraTop(); }
@@ -1800,5 +1862,5 @@
     });
   }, { passive: true });
 
-  console.log('⚡ Rabiscador VerdeQ 9.7 (círculo responde + apagar ao trocar + botão S Pen 9.6.1 + sem barra lateral + barra inferior sob demanda + borracha por stroke S Pen + sem clique caneta + âncora margem)');
+  console.log('⚡ Rabiscador VerdeQ 9.8 (menu de configurações + barra lateral opcional + círculo tolerante + círculo responde + apagar ao trocar + barra inferior sob demanda + borracha por stroke S Pen + sem clique caneta + âncora margem)');
 })();
